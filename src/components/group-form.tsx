@@ -31,10 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import type { Participant } from '@/generated/prisma/browser'
 import { Locale } from '@/i18n/request'
 import { useAnalytics } from '@/lib/analytics/context'
 import { getGroup } from '@/lib/api'
 import { defaultCurrencyList, getCurrency } from '@/lib/currency'
+import { isActiveParticipant } from '@/lib/participants'
 import {
   GROUP_INFORMATION_MAX,
   groupFormSchema,
@@ -44,7 +46,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Save, Trash2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { CurrencySelector } from './currency-selector'
 import { Textarea } from './ui/textarea'
@@ -56,6 +58,10 @@ export type Props = {
     participantId?: string,
   ) => Promise<void>
   protectedParticipantIds?: string[]
+  renderParticipantStatus?: (
+    participant: Participant,
+    canLeave: boolean,
+  ) => ReactNode
   /** Resolved on the server, since the runtime variable is not public. */
   defaultCurrencyCode?: string
   /** Whether to offer deleting the group (ENABLE_GROUP_DELETION). */
@@ -66,11 +72,17 @@ export function GroupForm({
   group,
   onSubmit,
   protectedParticipantIds = [],
+  renderParticipantStatus,
   defaultCurrencyCode = 'USD',
   enableGroupDeletion = false,
 }: Props) {
   const locale = useLocale()
   const t = useTranslations('GroupForm')
+  const activeParticipantIds = new Set(
+    group?.participants
+      .filter((participant) => isActiveParticipant(participant))
+      .map(({ id }) => id),
+  )
   const form = useForm<GroupFormValues>({
     resolver: zodResolver(groupFormSchema),
     defaultValues: group
@@ -105,23 +117,35 @@ export function GroupForm({
     if (activeUser === null) {
       const currentActiveUser =
         fields.find(
-          (f) => f.id === localStorage.getItem(`${group?.id}-activeUser`),
+          (f) =>
+            f.id === localStorage.getItem(`${group?.id}-activeUser`) &&
+            group?.participants.some(
+              (p) => p.id === f.id && isActiveParticipant(p),
+            ),
         )?.name || t('Settings.ActiveUserField.none')
       setActiveUser(currentActiveUser)
     }
-  }, [t, activeUser, fields, group?.id])
+  }, [t, activeUser, fields, group])
+
+  const selectedUser = group?.participants.some(
+    (p) => p.name === activeUser && !isActiveParticipant(p),
+  )
+    ? t('Settings.ActiveUserField.none')
+    : activeUser
 
   const updateActiveUser = () => {
-    if (!activeUser) return
+    if (!selectedUser) return
     if (group?.id) {
-      const participant = group.participants.find((p) => p.name === activeUser)
+      const participant = group.participants.find(
+        (p) => p.name === selectedUser && isActiveParticipant(p),
+      )
       if (participant?.id) {
         localStorage.setItem(`${group.id}-activeUser`, participant.id)
       } else {
-        localStorage.setItem(`${group.id}-activeUser`, activeUser)
+        localStorage.setItem(`${group.id}-activeUser`, selectedUser)
       }
     } else {
-      localStorage.setItem('newGroup-activeUser', activeUser)
+      localStorage.setItem('newGroup-activeUser', selectedUser)
     }
   }
 
@@ -139,8 +163,9 @@ export function GroupForm({
           }
           await onSubmit(
             values,
-            group?.participants.find((p) => p.name === activeUser)?.id ??
-              undefined,
+            group?.participants.find(
+              (p) => p.name === selectedUser && isActiveParticipant(p),
+            )?.id ?? undefined,
           )
         })}
       >
@@ -262,63 +287,76 @@ export function GroupForm({
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col gap-2">
-              {fields.map((item, index) => (
-                <li key={item.key}>
-                  <FormField
-                    control={form.control}
-                    name={`participants.${index}.name`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="sr-only">
-                          Participant #{index + 1}
-                        </FormLabel>
-                        <FormControl>
-                          <div className="flex gap-2">
-                            <Input
-                              className="text-base"
-                              {...field}
-                              placeholder={t('Participants.new')}
-                            />
-                            {item.id &&
-                            protectedParticipantIds.includes(item.id) ? (
-                              <HoverCard>
-                                <HoverCardTrigger>
-                                  <Button
-                                    variant="ghost"
-                                    className="text-destructive-"
-                                    type="button"
-                                    size="icon"
-                                    disabled
+              {fields.map((item, index) => {
+                const participant = group?.participants.find(
+                  ({ id }) => id === item.id,
+                )
+                const former = participant && !isActiveParticipant(participant)
+                return (
+                  <li key={item.key}>
+                    <FormField
+                      control={form.control}
+                      name={`participants.${index}.name`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="sr-only">
+                            Participant #{index + 1}
+                          </FormLabel>
+                          <FormControl>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Input
+                                className="min-w-32 flex-1 text-base"
+                                {...field}
+                                placeholder={t('Participants.new')}
+                              />
+                              {former ? null : item.id &&
+                                protectedParticipantIds.includes(item.id) ? (
+                                <HoverCard>
+                                  <HoverCardTrigger>
+                                    <Button
+                                      variant="ghost"
+                                      className="text-destructive-"
+                                      type="button"
+                                      size="icon"
+                                      aria-label={t('Participants.remove')}
+                                      disabled
+                                    >
+                                      <Trash2 className="w-4 h-4 text-destructive opacity-50" />
+                                    </Button>
+                                  </HoverCardTrigger>
+                                  <HoverCardContent
+                                    align="end"
+                                    className="text-sm"
                                   >
-                                    <Trash2 className="w-4 h-4 text-destructive opacity-50" />
-                                  </Button>
-                                </HoverCardTrigger>
-                                <HoverCardContent
-                                  align="end"
-                                  className="text-sm"
+                                    {t('Participants.protectedParticipant')}
+                                  </HoverCardContent>
+                                </HoverCard>
+                              ) : (
+                                <Button
+                                  variant="ghost"
+                                  className="text-destructive"
+                                  onClick={() => remove(index)}
+                                  type="button"
+                                  size="icon"
+                                  aria-label={t('Participants.remove')}
                                 >
-                                  {t('Participants.protectedParticipant')}
-                                </HoverCardContent>
-                              </HoverCard>
-                            ) : (
-                              <Button
-                                variant="ghost"
-                                className="text-destructive"
-                                onClick={() => remove(index)}
-                                type="button"
-                                size="icon"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            )}
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </li>
-              ))}
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              )}
+                              {participant &&
+                                renderParticipantStatus?.(
+                                  participant,
+                                  activeParticipantIds.size > 1,
+                                )}
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </li>
+                )
+              })}
             </ul>
           </CardContent>
           <CardFooter>
@@ -349,7 +387,7 @@ export function GroupForm({
                       onValueChange={(value) => {
                         setActiveUser(value)
                       }}
-                      defaultValue={activeUser}
+                      value={selectedUser ?? undefined}
                     >
                       <SelectTrigger>
                         <SelectValue
@@ -363,7 +401,13 @@ export function GroupForm({
                           { name: t('Settings.ActiveUserField.none') },
                           ...form.watch('participants'),
                         ]
-                          .filter((item) => item.name.length > 0)
+                          .filter(
+                            (item) =>
+                              item.name.length > 0 &&
+                              (!('id' in item) ||
+                                !item.id ||
+                                activeParticipantIds.has(item.id)),
+                          )
                           .map(({ name }) => (
                             <SelectItem key={name} value={name}>
                               {name}

@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ActivityType, Participant } from '@/generated/prisma/browser'
+import { participantName } from '@/lib/participants'
 import { cn, DateTimeStyle, formatDate } from '@/lib/utils'
 import { AppRouterOutput } from '@/trpc/routers/_app'
 import { ChevronRight } from 'lucide-react'
@@ -19,9 +20,9 @@ type Props = {
   dateStyle: DateTimeStyle
 }
 
-function useSummary(activity: Activity, participantName?: string) {
+function useSummary(activity: Activity, actorName?: string) {
   const t = useTranslations('Activity')
-  const participant = participantName ?? t('someone')
+  const participant = actorName ?? t('someone')
   const expense = activity.data ?? ''
 
   const tr = (key: string) =>
@@ -44,6 +45,12 @@ function useSummary(activity: Activity, participantName?: string) {
     return <>{tr('groupDeletionScheduled')}</>
   } else if (activity.activityType == ActivityType.RESTORE_GROUP) {
     return <>{tr('groupRestored')}</>
+  } else if (activity.activityType === ActivityType.PARTICIPANT_LEFT) {
+    return <>{t('participantLeft', { name: activity.data ?? participant })}</>
+  } else if (activity.activityType === ActivityType.PARTICIPANT_REACTIVATED) {
+    return (
+      <>{t('participantReactivated', { name: activity.data ?? participant })}</>
+    )
   }
 }
 
@@ -57,7 +64,14 @@ export function ActivityItem({
   const locale = useLocale()
 
   const expenseExists = activity.expense !== undefined
-  const summary = useSummary(activity, participant?.name)
+  const tParticipant = useTranslations('ParticipantStatus')
+  const summary = useSummary(
+    activity,
+    participant &&
+      participantName(participant, (name) =>
+        tParticipant('nameLeft', { name }),
+      ),
+  )
 
   return (
     <div

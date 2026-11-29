@@ -17,9 +17,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Currency } from '@/lib/currency'
-import { ParticipantSpending } from '@/lib/totals'
+import { participantName } from '@/lib/participants'
 import { formatCurrency } from '@/lib/utils'
+import type { AppRouterOutput } from '@/trpc/routers/_app'
 import { useLocale, useTranslations } from 'next-intl'
+
+type ParticipantSpending =
+  AppRouterOutput['groups']['stats']['overview']['participants'][number]
 
 type Props = {
   participants?: ParticipantSpending[]
@@ -60,6 +64,7 @@ function ParticipantTable({
   currency: Currency
 }) {
   const locale = useLocale()
+  const tParticipant = useTranslations('ParticipantStatus')
   const t = useTranslations('Stats.ByParticipant')
 
   return (
@@ -76,7 +81,9 @@ function ParticipantTable({
         {participants.map((participant) => (
           <TableRow key={participant.participantId}>
             <TableCell className="p-2 font-medium">
-              {participant.name}
+              {participantName(participant, (name) =>
+                tParticipant('nameLeft', { name }),
+              )}
             </TableCell>
             <TableCell className="p-2 text-right tabular-nums">
               {formatCurrency(currency, participant.paid, locale)}

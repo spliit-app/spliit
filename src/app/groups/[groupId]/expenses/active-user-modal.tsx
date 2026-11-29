@@ -19,6 +19,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useMediaQuery } from '@/lib/hooks'
+import { isActiveParticipant } from '@/lib/participants'
 import { cn } from '@/lib/utils'
 import { trpc } from '@/trpc/client'
 import { AppRouterOutput } from '@/trpc/routers/_app'
@@ -36,11 +37,28 @@ export function ActiveUserModal({ groupId }: { groupId: string }) {
   useEffect(() => {
     if (!group) return
 
-    const tempUser = localStorage.getItem(`newGroup-activeUser`)
-    const activeUser = localStorage.getItem(`${group.id}-activeUser`)
-    if (!tempUser && !activeUser) {
+    const activeUserKey = `${group.id}-activeUser`
+    const activeUser = localStorage.getItem(activeUserKey)
+    const newGroupUser = localStorage.getItem('newGroup-activeUser')
+    const newUserKey = `${group.id}-newUser`
+    const newUser = localStorage.getItem(newUserKey)
+    localStorage.removeItem('newGroup-activeUser')
+    localStorage.removeItem(newUserKey)
+
+    const remembered = group.participants.find(({ id }) => id === activeUser)
+    if (remembered && !isActiveParticipant(remembered)) {
+      localStorage.removeItem(activeUserKey)
       setOpen(true)
+      return
     }
+
+    const pendingName = newGroupUser || newUser
+    const pending = group.participants.find(
+      (p) => p.name === pendingName && isActiveParticipant(p),
+    )
+    if (newGroupUser === 'None' || pending) {
+      localStorage.setItem(activeUserKey, pending?.id ?? 'None')
+    } else if (!activeUser) setOpen(true)
   }, [group])
 
   function updateOpen(open: boolean) {
@@ -123,14 +141,16 @@ function ActiveUserForm({
               {t('nobody')}
             </Label>
           </div>
-          {group?.participants.map((participant) => (
-            <div key={participant.id} className="flex items-center space-x-2">
-              <RadioGroupItem value={participant.id} id={participant.id} />
-              <Label htmlFor={participant.id} className="flex-1">
-                {participant.name}
-              </Label>
-            </div>
-          ))}
+          {group?.participants
+            .filter((p) => isActiveParticipant(p))
+            .map((participant) => (
+              <div key={participant.id} className="flex items-center space-x-2">
+                <RadioGroupItem value={participant.id} id={participant.id} />
+                <Label htmlFor={participant.id} className="flex-1">
+                  {participant.name}
+                </Label>
+              </div>
+            ))}
         </div>
       </RadioGroup>
       <Button type="submit">{t('save')}</Button>

@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useToast } from '@/components/ui/use-toast'
 import { RecurrenceRule, SplitMode } from '@/generated/prisma/browser'
 import { Locale } from '@/i18n/request'
 import { useAnalytics } from '@/lib/analytics/context'
@@ -44,6 +45,12 @@ import {
 } from '@/lib/currency-conversion'
 import { RuntimeFeatureFlags } from '@/lib/featureFlags'
 import { useActiveUser, useCurrencyRate } from '@/lib/hooks'
+import {
+  isActiveParticipant,
+  participantCanPay,
+  participantCanShare,
+  participantName,
+} from '@/lib/participants'
 import { randomId } from '@/lib/random'
 import {
   EXPENSE_NOTES_MAX,
@@ -98,11 +105,14 @@ const enforceCurrencyPattern = (value: string, currency?: Currency) => {
 const getDefaultSplittingOptions = (
   group: NonNullable<AppRouterOutput['groups']['get']['group']>,
 ) => {
+  const activeParticipants = group.participants.filter((p) =>
+    isActiveParticipant(p),
+  )
   const defaultValue = {
     splitMode: 'EVENLY' as const,
-    paidFor: group.participants.map(({ id }) => ({
+    paidFor: activeParticipants.map(({ id }) => ({
       participant: id,
-      shares: '1' as any, // Use string to ensure consistent schema handling
+      shares: '1',
     })),
   }
 
@@ -116,14 +126,14 @@ const getDefaultSplittingOptions = (
   ) as SplittingOptions
 
   if (parsedDefaultSplitMode.paidFor === null) {
-    parsedDefaultSplitMode.paidFor = defaultValue.paidFor
+    return { ...defaultValue, splitMode: parsedDefaultSplitMode.splitMode }
   }
 
   // if there is a participant in the default options that does not exist anymore,
   // remove the stale default splitting options
   for (const parsedPaidFor of parsedDefaultSplitMode.paidFor) {
     if (
-      !group.participants.some(({ id }) => id === parsedPaidFor.participant)
+      !activeParticipants.some(({ id }) => id === parsedPaidFor.participant)
     ) {
       localStorage.removeItem(`${group.id}-defaultSplittingOptions`)
       return defaultValue
@@ -197,16 +207,16 @@ export function ExpenseForm({
 
   /** Whether the form was opened from a suggested reimbursement ("Mark as paid"). */
   const isRepayment = isCreate && !!searchParams.get('reimbursement')
+  const repaymentRecipient = searchParams.get('to')
 
-  const getSelectedPayer = (field?: { value: string }) => {
-    if (isCreate && typeof window !== 'undefined') {
-      const activeUser = localStorage.getItem(`${group.id}-activeUser`)
-      if (activeUser && activeUser !== 'None' && field?.value === undefined) {
-        return activeUser
-      }
-    }
-    return field?.value
-  }
+  const rememberedPayer =
+    typeof localStorage === 'undefined'
+      ? undefined
+      : group.participants.find(
+          (p) =>
+            p.id === localStorage.getItem(`${group.id}-activeUser`) &&
+            isActiveParticipant(p),
+        )?.id
 
   const getSelectedRecurrenceRule = (field?: { value?: string }) => {
     return field?.value as RecurrenceRule
@@ -264,16 +274,11 @@ export function ExpenseForm({
             conversionRate: undefined,
             category: 1, // category with Id 1 is Payment
             paidBy: searchParams.get('from') ?? undefined,
-            paidFor: [
-              searchParams.get('to')
-                ? {
-                    participant: searchParams.get('to')!,
-                    shares: '1', // String for consistent form handling
-                  }
-                : undefined,
-            ],
+            paidFor: repaymentRecipient
+              ? [{ participant: repaymentRecipient, shares: '1' }]
+              : [],
             isReimbursement: true,
-            splitMode: defaultSplittingOptions.splitMode,
+            splitMode: 'EVENLY',
             saveDefaultSplittingOptions: false,
             documents: [],
             notes: '',
@@ -293,7 +298,7 @@ export function ExpenseForm({
               : 0, // category with Id 0 is General
             // paid for all, split evenly
             paidFor: defaultSplittingOptions.paidFor,
-            paidBy: getSelectedPayer(),
+            paidBy: rememberedPayer,
             isReimbursement: false,
             splitMode: defaultSplittingOptions.splitMode,
             saveDefaultSplittingOptions: false,
@@ -311,9 +316,42 @@ export function ExpenseForm({
             recurrenceRule: RecurrenceRule.NONE,
           },
   })
+  const tParticipant = useTranslations('ParticipantStatus')
+  const isReimbursement = form.watch('isReimbursement')
+  const payerOptions = group.participants.filter((p) =>
+    participantCanPay(p, isReimbursement, expense),
+  )
+  const shareOptions = group.participants.filter((p) =>
+    participantCanShare(p, isReimbursement, expense),
+  )
+
+  useEffect(() => {
+    const payer = form.getValues('paidBy')
+    if (
+      payer &&
+      !group.participants.some(
+        (p) => p.id === payer && participantCanPay(p, isReimbursement, expense),
+      )
+    ) {
+      form.setValue('paidBy', '')
+    }
+    const shares = form.getValues('paidFor')
+    const eligibleShares = shares.filter(({ participant }) =>
+      group.participants.some(
+        (p) =>
+          p.id === participant &&
+          participantCanShare(p, isReimbursement, expense),
+      ),
+    )
+    if (eligibleShares.length !== shares.length) {
+      form.setValue('paidFor', eligibleShares, { shouldValidate: true })
+    }
+  }, [expense, form, group.participants, isReimbursement])
+
   const [isCategoryLoading, setCategoryLoading] = useState(false)
   const activeUserId = useActiveUser(group.id)
   const sendEvent = useAnalytics()
+  const { toast } = useToast()
 
   const submit = async (values: ExpenseFormValues) => {
     sendEvent(
@@ -346,7 +384,14 @@ export function ExpenseForm({
       // still be saved with a rate but no amount to apply it to.
       delete values.conversionRate
     }
-    return onSubmit(values, activeUserId ?? undefined)
+    try {
+      await onSubmit(values, activeUserId ?? undefined)
+    } catch {
+      toast({
+        description: tParticipant('expenseSaveFailed'),
+        variant: 'destructive',
+      })
+    }
   }
 
   const [isIncome, setIsIncome] = useState(Number(form.getValues().amount) < 0)
@@ -960,7 +1005,7 @@ export function ExpenseForm({
                   <FormLabel>{t(`${sExpense}.paidByField.label`)}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
-                    defaultValue={getSelectedPayer(field)}
+                    value={field.value ?? ''}
                   >
                     <SelectTrigger data-testid="paid-by">
                       <SelectValue
@@ -968,9 +1013,11 @@ export function ExpenseForm({
                       />
                     </SelectTrigger>
                     <SelectContent>
-                      {group.participants.map(({ id, name }) => (
-                        <SelectItem key={id} value={id}>
-                          {name}
+                      {payerOptions.map((participant) => (
+                        <SelectItem key={participant.id} value={participant.id}>
+                          {participantName(participant, (name) =>
+                            tParticipant('nameLeft', { name }),
+                          )}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1052,11 +1099,10 @@ export function ExpenseForm({
                 className="-my-2 -mx-4"
                 onClick={() => {
                   const paidFor = form.getValues().paidFor
-                  const allSelected =
-                    paidFor.length === group.participants.length
+                  const allSelected = paidFor.length === shareOptions.length
                   const newPaidFor = allSelected
                     ? []
-                    : group.participants.map((p) => ({
+                    : shareOptions.map((p) => ({
                         participant: p.id,
                         shares:
                           paidFor.find((pfor) => pfor.participant === p.id)
@@ -1070,8 +1116,7 @@ export function ExpenseForm({
                   if (allSelected) setShareEdits(new Map())
                 }}
               >
-                {form.getValues().paidFor.length ===
-                group.participants.length ? (
+                {form.getValues().paidFor.length === shareOptions.length ? (
                   <>{t('selectNone')}</>
                 ) : (
                   <>{t('selectAll')}</>
@@ -1088,12 +1133,13 @@ export function ExpenseForm({
               name="paidFor"
               render={() => (
                 <FormItem className="sm:order-4 row-span-2 space-y-0">
-                  {group.participants.map(({ id, name }) => (
+                  {shareOptions.map((participant) => (
                     <FormField
-                      key={id}
+                      key={participant.id}
                       control={form.control}
                       name="paidFor"
                       render={({ field }) => {
+                        const { id } = participant
                         const index = field.value.findIndex(
                           ({ participant }) => participant === id,
                         )
@@ -1156,7 +1202,9 @@ export function ExpenseForm({
                                 />
                               </FormControl>
                               <FormLabel className="text-sm font-normal flex-1">
-                                {name}
+                                {participantName(participant, (name) =>
+                                  tParticipant('nameLeft', { name }),
+                                )}
                                 {isSelected &&
                                   !form.watch('isReimbursement') && (
                                     <span className="text-muted-foreground ml-2">

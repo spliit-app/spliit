@@ -1,4 +1,5 @@
 import { getCurrency } from '@/lib/currency'
+import { participantName } from '@/lib/participants'
 import { prisma } from '@/lib/prisma'
 import { getExpenseShares } from '@/lib/shares'
 import {
@@ -71,7 +72,7 @@ export async function GET(
           splitMode: true,
         },
       },
-      participants: { select: { id: true, name: true } },
+      participants: { select: { id: true, name: true, leftAt: true } },
     },
   })
 
@@ -116,11 +117,26 @@ export async function GET(
     { label: 'Conversion rate', value: 'conversionRate' },
     { label: 'Is Reimbursement', value: 'isReimbursement' },
     { label: 'Split mode', value: 'splitMode' },
-    ...group.participants.map((participant) => ({
-      label: escapeCsvFormula(participant.name),
-      value: participant.name,
-    })),
   ]
+  const reservedLabels = new Set([
+    ...fields.map(({ label }) => label),
+    ...group.participants.map(({ name }) => escapeCsvFormula(name)),
+  ])
+  for (const participant of group.participants) {
+    const label = participantName(participant, (name) => {
+      const base = escapeCsvFormula(`${name} (left)`)
+      let label = base
+      for (let suffix = 2; reservedLabels.has(label); suffix++) {
+        label = `${base} (${suffix})`
+      }
+      reservedLabels.add(label)
+      return label
+    })
+    fields.push({
+      label: escapeCsvFormula(label),
+      value: `participants.${participant.id}`,
+    })
+  }
 
   const currency = getCurrencyFromGroup(group)
 
@@ -145,7 +161,7 @@ export async function GET(
         : null,
       isReimbursement: expense.isReimbursement ? 'Yes' : 'No',
       splitMode: splitModeLabel[expense.splitMode],
-      ...Object.fromEntries(
+      participants: Object.fromEntries(
         group.participants.map((participant) => {
           const isPaidByParticipant = expense.paidById === participant.id
           // The same apportionment the balances tab uses, so a participant's
@@ -157,7 +173,7 @@ export async function GET(
           )
 
           return [
-            participant.name,
+            participant.id,
             participantAmountShare * (isPaidByParticipant ? 1 : -1),
           ]
         }),

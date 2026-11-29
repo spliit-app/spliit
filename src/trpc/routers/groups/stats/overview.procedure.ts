@@ -47,6 +47,9 @@ export const getStatsOverviewProcedure = baseProcedure
 
     const expenses = filterExpensesByDateRange(allExpenses, from, to)
     const participants = group?.participants ?? []
+    const leftDates = new Map(
+      participants.map(({ id, leftAt }) => [id, leftAt]),
+    )
 
     return {
       totalGroupSpendings: getTotalGroupSpending(expenses),
@@ -65,7 +68,12 @@ export const getStatsOverviewProcedure = baseProcedure
         from,
         to,
       }),
-      participants: getSpendingByParticipant(participants, expenses),
+      participants: getSpendingByParticipant(participants, expenses).map(
+        (spending) => ({
+          ...spending,
+          leftAt: leftDates.get(spending.participantId) ?? null,
+        }),
+      ),
       categories: getSpendingByCategory(expenses),
       recurring: getRecurringSpending(recurringExpenses),
     }

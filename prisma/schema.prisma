@@ -29,6 +29,7 @@ model Group {
 model Participant {
   id              String           @id
   name            String
+  leftAt          DateTime?        @db.Date
   group           Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
   groupId         String
   expensesPaidBy  Expense[]
@@ -95,6 +96,7 @@ model RecurringExpenseLink {
   // and any prior related recurring expenses, they'll need to delete them one by one.
   nextExpenseCreatedAt DateTime?
   nextExpenseDate      DateTime
+  stoppedAt            DateTime?
   // Day of month (1-31) a monthly or yearly series repeats on. Null for daily
   // and weekly.
   // A 31st clamps in February and returns to the 31st in March.
@@ -140,4 +142,6 @@ enum ActivityType {
   DELETE_EXPENSE
   SCHEDULE_GROUP_DELETION
   RESTORE_GROUP
+  PARTICIPANT_LEFT
+  PARTICIPANT_REACTIVATED
 }

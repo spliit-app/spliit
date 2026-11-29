@@ -31,7 +31,9 @@ test('renames a group and adds a participant afterwards', async ({ page }) => {
   const aliceRow = page
     .locator('li')
     .filter({ has: page.locator('input[name="participants.0.name"]') })
-  await expect(aliceRow.getByRole('button')).toBeDisabled()
+  await expect(
+    aliceRow.getByRole('button', { name: 'Remove participant' }),
+  ).toBeDisabled()
 
   await page.getByRole('button', { name: 'Add participant' }).click()
   await fillStable(page.locator('input[name="participants.3.name"]'), 'Dave')

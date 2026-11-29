@@ -1,8 +1,9 @@
 import { Participant } from '@/generated/prisma/browser'
 import { Balances } from '@/lib/balances'
 import { Currency } from '@/lib/currency'
+import { isActiveParticipant, participantName } from '@/lib/participants'
 import { cn, formatCurrency } from '@/lib/utils'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 type Props = {
   balances: Balances
@@ -12,6 +13,7 @@ type Props = {
 
 export function BalancesList({ balances, participants, currency }: Props) {
   const locale = useLocale()
+  const t = useTranslations('ParticipantStatus')
   const maxBalance = Math.max(
     ...Object.values(balances).map((b) => Math.abs(b.total)),
   )
@@ -20,6 +22,7 @@ export function BalancesList({ balances, participants, currency }: Props) {
     <div className="text-sm">
       {participants.map((participant) => {
         const balance = balances[participant.id]?.total ?? 0
+        if (balance === 0 && !isActiveParticipant(participant)) return null
         const isLeft = balance >= 0
         return (
           <div
@@ -29,7 +32,7 @@ export function BalancesList({ balances, participants, currency }: Props) {
             className={cn('flex', isLeft || 'flex-row-reverse')}
           >
             <div className={cn('w-1/2 p-2', isLeft && 'text-right')}>
-              {participant.name}
+              {participantName(participant, (name) => t('nameLeft', { name }))}
             </div>
             <div className={cn('w-1/2 relative', isLeft || 'text-right')}>
               <div className="absolute inset-0 p-2 z-20">

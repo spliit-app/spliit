@@ -1,14 +1,29 @@
+import type { Prisma } from '@/generated/prisma/client'
 import { getGroupExpenses, updateExpense } from './api'
-import { prisma } from './prisma'
 import { ExpenseFormValues } from './schemas'
 
+const mockDatabase = {
+  $queryRaw: jest.fn(),
+  $transaction: jest.fn<
+    Promise<unknown>,
+    [(transaction: object) => Promise<unknown>]
+  >(),
+  activity: { create: jest.fn() },
+  expense: {
+    findMany: jest.fn(),
+    findUnique: jest.fn(),
+    update: jest.fn<
+      Promise<void>,
+      [{ data: Prisma.ExpenseUncheckedUpdateInput }]
+    >(),
+  },
+  group: { findUnique: jest.fn() },
+  recurringExpenseLink: { findMany: jest.fn() },
+}
+
 jest.mock('./prisma', () => ({
-  prisma: {
-    $transaction: jest.fn(),
-    activity: { create: jest.fn() },
-    expense: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
-    group: { findUnique: jest.fn() },
-    recurringExpenseLink: { findMany: jest.fn() },
+  get prisma() {
+    return mockDatabase
   },
 }))
 
@@ -16,6 +31,8 @@ let mockIdCount = 0
 jest.mock('./random', () => ({
   randomId: () => `random-id-${++mockIdCount}`,
 }))
+
+const activeParticipant = { id: 'participant-1', leftAt: null }
 
 describe('getGroupExpenses', () => {
   it('copies the documents of a recurring expense to the next occurrence instead of moving them', async () => {
@@ -31,6 +48,7 @@ describe('getGroupExpenses', () => {
       groupId: 'group-1',
       title: 'Rent',
       amount: 1000,
+      splitMode: 'EVENLY',
       categoryId: 0,
       paidById: 'participant-1',
       recurrenceRule: 'DAILY',
@@ -49,11 +67,26 @@ describe('getGroupExpenses', () => {
       createdAt: new Date(),
     }))
     const transaction = {
+      $queryRaw: jest.fn(),
+      group: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ participants: [activeParticipant] }),
+      },
       expense: { create: createExpense },
-      recurringExpenseLink: { update: jest.fn() },
+      recurringExpenseLink: {
+        update: jest.fn(),
+        findUnique: jest
+          .fn()
+          .mockResolvedValueOnce({
+            nextExpenseDate: new Date(Date.now() - 60 * 60 * 1000),
+            currentFrameExpense,
+          })
+          .mockResolvedValue(null),
+      },
     }
 
-    jest.mocked(prisma.recurringExpenseLink.findMany).mockResolvedValue([
+    mockDatabase.recurringExpenseLink.findMany.mockResolvedValue([
       {
         id: 'link-1',
         groupId: 'group-1',
@@ -63,12 +96,11 @@ describe('getGroupExpenses', () => {
         nextExpenseCreatedAt: null,
         currentFrameExpense,
       },
-    ] as never)
-    jest
-      .mocked(prisma.$transaction)
-      .mockImplementation((async (callback: (tx: unknown) => unknown) =>
-        callback(transaction)) as never)
-    jest.mocked(prisma.expense.findMany).mockResolvedValue([])
+    ])
+    mockDatabase.$transaction.mockImplementation((callback) =>
+      callback(transaction),
+    )
+    mockDatabase.expense.findMany.mockResolvedValue([])
 
     await getGroupExpenses('group-1')
 
@@ -90,6 +122,28 @@ describe('getGroupExpenses', () => {
     // and take it away from the expense it was uploaded for.
     expect(documents.createMany.data[0].id).not.toBe(document.id)
   })
+
+  it('returns saved expenses when one recurring write fails and tries the other due links', async () => {
+    const failure = new Error('Transaction timed out')
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const saved = [{ id: 'saved-expense' }]
+    mockDatabase.recurringExpenseLink.findMany.mockResolvedValue([
+      { id: 'locked' },
+      { id: 'other' },
+    ])
+    mockDatabase.expense.findMany.mockResolvedValue(saved)
+    mockDatabase.$transaction.mockClear()
+    mockDatabase.$transaction
+      .mockRejectedValueOnce(failure)
+      .mockResolvedValueOnce(null)
+
+    try {
+      await expect(getGroupExpenses('group-1')).resolves.toEqual(saved)
+      expect(mockDatabase.$transaction).toHaveBeenCalledTimes(2)
+    } finally {
+      log.mockRestore()
+    }
+  })
 })
 
 describe('createRecurringExpenses', () => {
@@ -100,54 +154,81 @@ describe('createRecurringExpenses', () => {
     expenseDate,
     nextExpenseDate,
     anchorDay,
+    splitMode = 'EVENLY',
+    paidById = 'participant-1',
+    participantLeftAt = null,
   }: {
     recurrenceRule: string | null
     expenseDate: Date
     nextExpenseDate: Date
     anchorDay: number | null
+    splitMode?: string
+    paidById?: string
+    participantLeftAt?: Date | null
   }) {
     const currentFrameExpense = {
       id: 'expense-1',
       groupId: 'group-1',
       title: 'Rent',
       amount: 1000,
+      splitMode,
       categoryId: 0,
-      paidById: 'participant-1',
+      paidById,
       recurrenceRule,
       expenseDate,
       createdAt: new Date(),
       category: null,
       paidBy: { id: 'participant-1' },
-      paidFor: [],
+      paidFor: [
+        { participantId: activeParticipant.id, shares: 100 },
+        { participantId: 'participant-2', shares: 200 },
+      ],
       documents: [],
     }
-    const createExpense = jest.fn(async ({ data }) => ({
-      ...currentFrameExpense,
-      id: data.id,
-      expenseDate: data.expenseDate,
-      createdAt: new Date(),
-    }))
+    let openLink = {
+      nextExpenseDate,
+      anchorDay,
+      currentFrameExpense,
+    }
+    const createExpense = jest.fn(async ({ data }) => {
+      openLink = {
+        ...data.recurringExpenseLink.create,
+        currentFrameExpense: {
+          ...currentFrameExpense,
+          expenseDate: data.expenseDate,
+          paidFor: data.paidFor.createMany.data,
+        },
+      }
+      return { createdAt: new Date() }
+    })
     const updateLink = jest.fn()
     const transaction = {
-      expense: { create: createExpense },
-      recurringExpenseLink: { update: updateLink },
-    }
-    jest.mocked(prisma.recurringExpenseLink.findMany).mockResolvedValue([
-      {
-        id: 'link-1',
-        groupId: 'group-1',
-        currentFrameExpenseId: 'expense-1',
-        nextExpenseDate,
-        nextExpenseCreatedAt: null,
-        anchorDay,
-        currentFrameExpense,
+      $queryRaw: jest.fn(),
+      group: {
+        findUnique: jest.fn().mockResolvedValue({
+          participants: [
+            activeParticipant,
+            { id: 'participant-2', leftAt: participantLeftAt },
+          ],
+        }),
       },
-    ] as never)
-    jest
-      .mocked(prisma.$transaction)
-      .mockImplementation((async (callback: (tx: unknown) => unknown) =>
-        callback(transaction)) as never)
-    jest.mocked(prisma.expense.findMany).mockResolvedValue([])
+      expense: { create: createExpense },
+      recurringExpenseLink: {
+        update: updateLink,
+        findUnique: jest.fn(({ where }) =>
+          openLink.nextExpenseDate <= where.nextExpenseDate.lte
+            ? openLink
+            : null,
+        ),
+      },
+    }
+    mockDatabase.recurringExpenseLink.findMany.mockResolvedValue([
+      { id: 'link-1' },
+    ])
+    mockDatabase.$transaction.mockImplementation((callback) =>
+      callback(transaction),
+    )
+    mockDatabase.expense.findMany.mockResolvedValue([])
     return { createExpense, updateLink }
   }
 
@@ -216,6 +297,57 @@ describe('createRecurringExpenses', () => {
     expect(day(created[1].expenseDate)).toBe('2026-02-28')
     expect(created[0].recurringExpenseLink.create.anchorDay).toBe(29)
   })
+  it.each(['EVENLY', 'BY_SHARES'])(
+    'applies %s to the occurrence date',
+    async (splitMode) => {
+      const { createExpense } = setUp({
+        recurrenceRule: 'MONTHLY',
+        expenseDate: new Date('2025-01-01'),
+        nextExpenseDate: new Date('2025-02-01'),
+        anchorDay: 1,
+        splitMode,
+        participantLeftAt: new Date('2025-02-03'),
+      })
+
+      await getGroupExpenses('group-1')
+
+      const [before, after] = createExpense.mock.calls.map(
+        ([{ data }]) => data.paidFor.createMany.data,
+      )
+      expect(before).toEqual([
+        { participantId: 'participant-1', shares: 100 },
+        { participantId: 'participant-2', shares: 200 },
+      ])
+      expect(after).toEqual([{ participantId: 'participant-1', shares: 100 }])
+    },
+  )
+
+  it.each([
+    ['BY_AMOUNT', 'participant-1'],
+    ['BY_PERCENTAGE', 'participant-1'],
+    ['EVENLY', 'participant-2'],
+  ])(
+    'stops %s when its payer or a fixed share belongs to a former participant',
+    async (splitMode, paidById) => {
+      const { createExpense, updateLink } = setUp({
+        recurrenceRule: 'MONTHLY',
+        expenseDate: new Date('2025-01-01'),
+        nextExpenseDate: new Date('2025-02-01'),
+        anchorDay: 1,
+        splitMode,
+        paidById,
+        participantLeftAt: new Date('2025-01-03'),
+      })
+
+      await getGroupExpenses('group-1')
+
+      expect(createExpense).not.toHaveBeenCalled()
+      expect(updateLink).toHaveBeenCalledWith({
+        where: { id: 'link-1' },
+        data: { stoppedAt: expect.any(Date) },
+      })
+    },
+  )
 })
 
 describe('updateExpense', () => {
@@ -230,6 +362,7 @@ describe('updateExpense', () => {
     recurringExpenseLink: {
       id: 'link-1',
       nextExpenseCreatedAt: null,
+      stoppedAt: null,
       nextExpenseDate: new Date(Date.UTC(2025, 1, 15)),
       anchorDay: 15,
     },
@@ -237,31 +370,32 @@ describe('updateExpense', () => {
 
   const formValues = (
     overrides: Partial<ExpenseFormValues>,
-  ): ExpenseFormValues =>
-    ({
-      expenseDate: existingExpense.expenseDate,
-      title: 'Rent',
-      category: 0,
-      amount: 1000,
-      paidBy: 'participant-1',
-      paidFor: [{ participant: 'participant-1', shares: 1 }],
-      splitMode: 'EVENLY',
-      isReimbursement: false,
-      documents: [],
-      recurrenceRule: 'MONTHLY',
-      ...overrides,
-    }) as ExpenseFormValues
+  ): ExpenseFormValues => ({
+    expenseDate: existingExpense.expenseDate,
+    saveDefaultSplittingOptions: false,
+    title: 'Rent',
+    category: 0,
+    amount: 1000,
+    paidBy: 'participant-1',
+    paidFor: [{ participant: 'participant-1', shares: 1 }],
+    splitMode: 'EVENLY',
+    isReimbursement: false,
+    documents: [],
+    recurrenceRule: 'MONTHLY',
+    ...overrides,
+  })
 
   async function linkUpdate(values: ExpenseFormValues) {
-    jest.mocked(prisma.group.findUnique).mockResolvedValue({
+    mockDatabase.$transaction.mockImplementation((callback) =>
+      callback(mockDatabase),
+    )
+    mockDatabase.group.findUnique.mockResolvedValue({
       id: 'group-1',
       participants: [{ id: 'participant-1' }],
-    } as never)
-    jest
-      .mocked(prisma.expense.findUnique)
-      .mockResolvedValue(existingExpense as never)
+    })
+    mockDatabase.expense.findUnique.mockResolvedValue(existingExpense)
     await updateExpense('group-1', 'expense-1', values)
-    return jest.mocked(prisma.expense.update).mock.calls[0][0].data
+    return mockDatabase.expense.update.mock.calls[0][0].data
       .recurringExpenseLink
   }
 

@@ -110,6 +110,23 @@
       "link": "Go to recently visited groups"
     }
   },
+  "ParticipantStatus": {
+    "left": "Left",
+    "nameLeft": "{name} (left)",
+    "leave": "Mark as left",
+    "reactivate": "Make active again",
+    "confirmTitle": "Mark {name} as left?",
+    "confirmDescription": "Their expenses and balance stay in the group. You can still record reimbursements with them.",
+    "balance": "Recorded balance {amount}",
+    "stop": "{title} will stop repeating.",
+    "redistribute": "{title} will be split among the remaining participants.",
+    "cancel": "Cancel",
+    "loading": "Checking balance and recurring expenses...",
+    "previewFailed": "Could not load the balance and recurring expenses.",
+    "changeFailed": "Could not change the participant's status.",
+    "saveFailed": "Could not save the group. Reload to see the latest participant changes.",
+    "expenseSaveFailed": "Could not save the expense. Reload to see the latest participant changes."
+  },
   "GroupForm": {
     "title": "Group information",
     "NameField": {
@@ -135,6 +152,7 @@
     "Participants": {
       "title": "Participants",
       "description": "Enter the name for each participant.",
+      "remove": "Remove participant",
       "protectedParticipant": "This participant is part of expenses, and can not be removed.",
       "new": "New",
       "add": "Add participant",
@@ -443,6 +461,8 @@
     }
   },
   "Activity": {
+    "participantLeft": "{name} was marked as left",
+    "participantReactivated": "{name} is active again",
     "title": "Activity",
     "description": "Overview of all activity in this group.",
     "noActivity": "There is not yet any activity in your group.",

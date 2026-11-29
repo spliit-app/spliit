@@ -4,9 +4,11 @@ import { ActiveUserBalance } from '@/app/groups/[groupId]/expenses/active-user-b
 import { CategoryIcon } from '@/app/groups/[groupId]/expenses/category-icon'
 import { DocumentsCount } from '@/app/groups/[groupId]/expenses/documents-count'
 import { Button } from '@/components/ui/button'
+import { Participant } from '@/generated/prisma/browser'
 import { Locale } from '@/i18n/request'
 import { getGroupExpenses } from '@/lib/api'
 import { Currency, getCurrency } from '@/lib/currency'
+import { isActiveParticipant, participantName } from '@/lib/participants'
 import { cn, formatCurrency, formatDateOnly } from '@/lib/utils'
 import { ChevronRight } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -18,46 +20,62 @@ type Expense = Awaited<ReturnType<typeof getGroupExpenses>>[number]
 
 function Participants({
   expense,
-  participantCount,
+  participants,
 }: {
   expense: Expense
-  participantCount: number
+  participants: Participant[]
 }) {
   const t = useTranslations('ExpenseCard')
+  const tParticipant = useTranslations('ParticipantStatus')
+  const activeIds = new Set(
+    participants.filter((p) => isActiveParticipant(p)).map(({ id }) => id),
+  )
+  const label = ({ id, name }: { id: string; name: string }) => {
+    const participant = participants.find((p) => p.id === id)
+    return participant
+      ? participantName(participant, (name) =>
+          tParticipant('nameLeft', { name }),
+        )
+      : name
+  }
   const key = expense.amount > 0 ? 'paidBy' : 'receivedBy'
   const paidFor =
-    expense.paidFor.length == participantCount && participantCount >= 4 ? (
+    activeIds.size >= 4 &&
+    expense.paidFor.length === activeIds.size &&
+    expense.paidFor.every(({ participant }) =>
+      activeIds.has(participant.id),
+    ) ? (
       <strong>{t('everyone')}</strong>
     ) : (
-      expense.paidFor.map((paidFor, index) => (
-        <Fragment key={index}>
+      expense.paidFor.map(({ participant }, index) => (
+        <Fragment key={participant.id}>
           {index !== 0 && <>, </>}
-          <strong>{paidFor.participant.name}</strong>
+          <strong>{label(participant)}</strong>
         </Fragment>
       ))
     )
 
-  const participants = t.rich(key, {
+  const summary = t.rich(key, {
     strong: (chunks) => <strong>{chunks}</strong>,
-    paidBy: expense.paidBy.name,
+    paidBy: label(expense.paidBy),
     paidFor: () => paidFor,
     forCount: expense.paidFor.length,
   })
-  return <>{participants}</>
+  return <>{summary}</>
 }
 
 type Props = {
   expense: Expense
   currency: Currency
   groupId: string
-  participantCount: number
+  participants: Participant[]
 }
 
 export function ExpenseCard({
   expense,
   currency,
   groupId,
-  participantCount,
+  participants,
 }: Props) {
   const router = useRouter()
   const locale = useLocale() as Locale
@@ -95,7 +113,7 @@ export function ExpenseCard({
           {expense.title}
         </div>
         <div className="text-xs text-muted-foreground">
-          <Participants expense={expense} participantCount={participantCount} />
+          <Participants expense={expense} participants={participants} />
         </div>
         <div className="text-xs text-muted-foreground">
           <ActiveUserBalance {...{ groupId, currency, expense }} />

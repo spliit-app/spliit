@@ -9,7 +9,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
  *
  * It exists because the costliest things the suite needs to watch are invisible
  * from outside: `groups.balances.forUser` runs two queries per group, and
- * `getGroupExpenses` runs an unscoped `createRecurringExpenses()` pass before
+ * `getGroupExpenses` runs a `createRecurringExpenses()` pass before
  * its own query. Neither changes the response by a single byte, so response
  * size alone cannot catch them regressing.
  */

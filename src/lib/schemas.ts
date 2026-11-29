@@ -3,6 +3,7 @@ import Decimal from 'decimal.js'
 import * as z from 'zod'
 
 export const GROUP_INFORMATION_MAX = 10_000
+export const MAX_GROUP_PARTICIPANTS = 100
 export const EXPENSE_NOTES_MAX = 5_000
 
 export const groupFormSchema = z
@@ -19,7 +20,7 @@ export const groupFormSchema = z
         }),
       )
       .min(1)
-      .max(100),
+      .max(MAX_GROUP_PARTICIPANTS),
   })
   .superRefine(({ participants }, ctx) => {
     participants.forEach((participant, i) => {
