@@ -115,6 +115,12 @@ test('history keeps former participants and settings can reactivate them', async
   )
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.waitForURL(EXPENSES_URL)
+  await openExpense(page, 'Original rent')
+  const formerShare = paidForRow(page, 'Carol').getByRole('checkbox')
+  await expect(formerShare).toBeChecked()
+  await formerShare.click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.waitForURL(EXPENSES_URL)
   await openExpense(page, 'Utilities')
   await expect(paidForRow(page, 'Carol')).toHaveCount(0)
 
@@ -133,6 +139,16 @@ test('history keeps former participants and settings can reactivate them', async
       name: 'Carol',
       leftAt: expect.any(String),
     }),
+  )
+  const formerId = before.participants.find(
+    ({ name }: { name: string }) => name === 'Carol',
+  ).id
+  const historical = before.expenses.find(
+    ({ title }: { title: string }) => title === 'Original rent',
+  )
+  expect(historical.paidById).toBe(formerId)
+  expect(historical.paidFor).not.toContainEqual(
+    expect.objectContaining({ participantId: formerId }),
   )
 
   await openTab(page, 'Settings')
@@ -206,5 +222,19 @@ test('a remembered former participant is prompted again and can still reimburse 
   await page.waitForURL(EXPENSES_URL)
   await expect(expenseCard(page, 'Manual reimbursement')).toContainText(
     'Carol (left)',
+  )
+
+  await openTab(page, 'Settings')
+  const bob = page
+    .locator('li')
+    .filter({ has: page.locator('input[value="Bob"]') })
+  await bob.getByRole('button', { name: 'Mark as left' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Mark as left' })
+    .click()
+  await expect(bob.getByText('Left', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mark as left' })).toHaveCount(
+    0,
   )
 })

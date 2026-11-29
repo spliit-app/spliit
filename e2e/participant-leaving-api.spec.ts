@@ -323,8 +323,33 @@ test('reactivation settles any already-due stop and leaves future rent open', as
   const recurring = await query(request, 'stats.overview', { groupId })
   expect(recurring.ok()).toBeTruthy()
   const data = (await recurring.json()).result.data.json.recurring
-  expect(JSON.stringify(data)).toContain('Upcoming rent')
-  expect(JSON.stringify(data)).not.toContain('Already-due rent')
+  expect(data.count).toBe(1)
+
+  const upcoming = original.expenses.find(
+    ({ title }: { title: string }) => title === 'Upcoming rent',
+  )
+  const rescheduled = await mutate(request, 'expenses.update', {
+    groupId,
+    expenseId: upcoming.id,
+    expenseFormValues: {
+      ...expense(alice.id, bob.id, carol.id),
+      title: upcoming.title,
+      recurrenceRule: 'DAILY',
+    },
+  })
+  expect(rescheduled.ok()).toBeTruthy()
+  expect((await query(request, 'expenses.list', { groupId })).ok()).toBeTruthy()
+  const settled = await exportedGroup(request, groupId)
+  expect(settled.expenses).toHaveLength(3)
+  expect(settled.expenses).toContainEqual(
+    expect.objectContaining({
+      title: upcoming.title,
+      expenseDate: new Date(daysAgo(0)).toISOString(),
+      paidFor: expect.arrayContaining([
+        expect.objectContaining({ participantId: carol.id }),
+      ]),
+    }),
+  )
 })
 
 test('an omitted former participant still counts toward the group size limit', async ({
