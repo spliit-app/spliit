@@ -27,6 +27,7 @@ export const localeLabels = {
   'uk-UA': 'Українська',
   he: 'עברית',
   ar: 'العربية',
+  th: 'ไทย',
   ko: '한국어',
   'ja-JP': '日本語',
   'zh-CN': '简体中文',
