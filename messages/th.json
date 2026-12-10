@@ -1,0 +1,597 @@
+{
+  "Homepage": {
+    "title": "หาร<strong>ค่าใช้จ่าย</strong>กับ<strong>เพื่อนและครอบครัว</strong>",
+    "metaTitle": "Spliit · หารค่าใช้จ่ายกับเพื่อนและครอบครัว",
+    "description": "ยินดีต้อนรับสู่ <strong>Spliit</strong> อินสแตนซ์ใหม่ของคุณ!",
+    "button": {
+      "groups": "ไปที่กลุ่ม",
+      "github": "GitHub"
+    }
+  },
+  "Header": {
+    "groups": "กลุ่ม"
+  },
+  "Errors": {
+    "title": "เกิดข้อผิดพลาด",
+    "groupTitle": "โหลดกลุ่มนี้ไม่สำเร็จ",
+    "generic": "โปรดลองอีกครั้ง หากยังเกิดปัญหาอยู่ ให้โหลดหน้านี้ใหม่",
+    "reference": "รหัสอ้างอิง: {digest}",
+    "retry": "ลองอีกครั้ง"
+  },
+  "Footer": {
+    "madeIn": "สร้างที่มอนทรีออล รัฐควิเบก 🇨🇦",
+    "builtBy": "พัฒนาโดย <author>Sebastien Castiel</author> และ<source>ผู้ร่วมพัฒนา</source>"
+  },
+  "Expenses": {
+    "title": "ค่าใช้จ่าย",
+    "description": "รายการค่าใช้จ่ายที่คุณสร้างไว้ในกลุ่มนี้",
+    "create": "เพิ่มค่าใช้จ่าย",
+    "createFirst": "เพิ่มรายการแรก",
+    "noExpenses": "กลุ่มของคุณยังไม่มีค่าใช้จ่าย",
+    "export": "ส่งออก",
+    "exportJson": "ส่งออกเป็น JSON",
+    "exportCsv": "ส่งออกเป็น CSV",
+    "searchPlaceholder": "ค้นหาค่าใช้จ่าย…",
+    "ActiveUserModal": {
+      "title": "คุณคือใคร?",
+      "description": "เลือกว่าคุณคือสมาชิกคนไหน เพื่อให้เราปรับการแสดงข้อมูลให้เหมาะกับคุณ",
+      "nobody": "ไม่ต้องการเลือก",
+      "save": "บันทึกการเปลี่ยนแปลง",
+      "footer": "เปลี่ยนการตั้งค่านี้ภายหลังได้ในการตั้งค่ากลุ่ม"
+    },
+    "Groups": {
+      "upcoming": "กำลังจะถึง",
+      "thisWeek": "สัปดาห์นี้",
+      "earlierThisMonth": "ก่อนหน้านี้ในเดือนนี้",
+      "lastMonth": "เดือนที่แล้ว",
+      "earlierThisYear": "ก่อนหน้านี้ในปีนี้",
+      "lastYear": "ปีที่แล้ว",
+      "older": "เก่ากว่านั้น"
+    }
+  },
+  "ExpenseCard": {
+    "paidBy": "จ่ายโดย <strong>{paidBy}</strong> ให้ <paidFor></paidFor>",
+    "everyone": "ทุกคน",
+    "receivedBy": "รับโดย <strong>{paidBy}</strong> ให้ <paidFor></paidFor>",
+    "yourBalance": "ยอดของคุณ:",
+    "notInvolved": "คุณไม่ได้มีส่วนร่วม"
+  },
+  "Groups": {
+    "myGroups": "กลุ่มของฉัน",
+    "create": "สร้าง",
+    "createGroup": "สร้างกลุ่ม",
+    "loadingRecent": "กำลังโหลดกลุ่มล่าสุด…",
+    "loadError": "โหลดกลุ่มของคุณไม่สำเร็จ โปรดลองอีกครั้ง",
+    "retry": "ลองใหม่",
+    "NoRecent": {
+      "description": "คุณยังไม่ได้เข้ากลุ่มใดเมื่อเร็ว ๆ นี้",
+      "create": "สร้างกลุ่มใหม่",
+      "orAsk": "หรือขอให้เพื่อนส่งลิงก์ของกลุ่มที่มีอยู่แล้วมาให้"
+    },
+    "GlobalBalance": {
+      "title": "ยอดรวมของคุณ",
+      "description": "ยอดรวมของคุณจากทุกกลุ่ม",
+      "owedToYou": "คนอื่นค้างคุณ",
+      "youOwe": "คุณค้างจ่าย",
+      "settledUp": "คุณเคลียร์ยอดครบทุกกลุ่มแล้ว",
+      "loadError": "โหลดยอดรวมของคุณไม่สำเร็จ โปรดลองอีกครั้ง",
+      "retry": "ลองใหม่"
+    },
+    "recent": "กลุ่มล่าสุด",
+    "starred": "กลุ่มที่ติดดาว",
+    "archived": "กลุ่มที่เก็บถาวร",
+    "archive": "เก็บกลุ่มถาวร",
+    "unarchive": "เลิกเก็บกลุ่มถาวร",
+    "removeRecent": "ลบออกจากกลุ่มล่าสุด",
+    "RecentRemovedToast": {
+      "title": "ลบกลุ่มแล้ว",
+      "description": "ลบกลุ่มออกจากรายการกลุ่มล่าสุดของคุณแล้ว",
+      "undoAlt": "เลิกทำการลบกลุ่ม",
+      "undo": "เลิกทำ"
+    },
+    "AddByURL": {
+      "button": "เพิ่มด้วย URL",
+      "title": "เพิ่มกลุ่มด้วย URL",
+      "description": "หากมีคนแชร์กลุ่มให้คุณ วาง URL ของกลุ่มที่นี่เพื่อเพิ่มลงในรายการของคุณ",
+      "error": "ขออภัย ไม่พบกลุ่มจาก URL ที่คุณระบุ…",
+      "urlMode": "กรอก URL",
+      "qrMode": "สแกน QR",
+      "scanner": {
+        "startCamera": "เปิดกล้อง",
+        "stopScanning": "หยุดสแกน",
+        "permissionDenied": "ไม่ได้รับสิทธิ์ใช้กล้อง โปรดอนุญาตให้เข้าถึงกล้องเพื่อสแกนคิวอาร์โค้ด",
+        "noCamera": "ไม่พบกล้องในอุปกรณ์นี้",
+        "cameraError": "เปิดกล้องไม่สำเร็จ โปรดลองอีกครั้ง",
+        "permissionError": "เข้าถึงกล้องไม่ได้ โปรดตรวจสอบการอนุญาต"
+      }
+    },
+    "NotFound": {
+      "text": "ไม่พบกลุ่มนี้",
+      "link": "ไปที่กลุ่มที่เข้าล่าสุด"
+    }
+  },
+  "GroupForm": {
+    "title": "ข้อมูลกลุ่ม",
+    "NameField": {
+      "label": "ชื่อกลุ่ม",
+      "placeholder": "เที่ยวทะเลหน้าร้อน",
+      "description": "ตั้งชื่อกลุ่มของคุณ"
+    },
+    "InformationField": {
+      "label": "ข้อมูลกลุ่ม",
+      "placeholder": "มีข้อมูลอะไรที่สมาชิกในกลุ่มควรรู้บ้าง?"
+    },
+    "CurrencyField": {
+      "label": "สัญลักษณ์สกุลเงิน",
+      "placeholder": "฿, $, €…",
+      "description": "ใช้สำหรับแสดงจำนวนเงิน"
+    },
+    "CurrencyCodeField": {
+      "label": "สกุลเงินหลัก",
+      "createDescription": "จำนวนเงินและยอดคงเหลือทั้งหมดจะแสดงเป็นสกุลเงินนี้",
+      "editDescription": "จำนวนเงินและยอดคงเหลือทั้งหมดจะแสดงเป็นสกุลเงินนี้ การเปลี่ยนสกุลเงินจะไม่แปลงค่าใช้จ่ายที่บันทึกไว้แล้ว ยกเว้นกรณีที่สกุลเงินใหม่มี \"หน่วยย่อย\" ต่างจากสกุลเงินปัจจุบัน (เช่น เปลี่ยนจากดอลลาร์สหรัฐเป็นเยนญี่ปุ่น)",
+      "customOption": "กำหนดเอง"
+    },
+    "Participants": {
+      "title": "สมาชิก",
+      "description": "กรอกชื่อสมาชิกแต่ละคน",
+      "protectedParticipant": "สมาชิกคนนี้มีส่วนในค่าใช้จ่ายอยู่ จึงลบออกไม่ได้",
+      "new": "ใหม่",
+      "add": "เพิ่มสมาชิก",
+      "John": "สมชาย",
+      "Jane": "สมหญิง",
+      "Jack": "สมศักดิ์"
+    },
+    "Settings": {
+      "title": "การตั้งค่าในเครื่อง",
+      "description": "การตั้งค่าเหล่านี้แยกตามอุปกรณ์ และใช้ปรับการใช้งานให้เหมาะกับคุณ",
+      "ActiveUserField": {
+        "label": "ผู้ใช้ปัจจุบัน",
+        "placeholder": "เลือกสมาชิก",
+        "none": "ไม่ระบุ",
+        "description": "ผู้ใช้ที่จะถูกเลือกเป็นผู้จ่ายโดยค่าเริ่มต้น"
+      },
+      "save": "บันทึก",
+      "saving": "กำลังบันทึก…",
+      "create": "สร้าง",
+      "creating": "กำลังสร้าง…",
+      "cancel": "ยกเลิก"
+    },
+    "Delete": {
+      "title": "ลบกลุ่ม",
+      "description": "เมื่อลบกลุ่ม กลุ่มจะถูกปิดใช้งาน 30 วัน หลังจากนั้นข้อมูลทั้งหมดจะถูกลบถาวรและกู้คืนไม่ได้"
+    }
+  },
+  "DeleteGroupButton": {
+    "title": "ลบกลุ่ม",
+    "description": "ต้องการลบกลุ่มนี้จริงหรือไม่? กรอกชื่อกลุ่มด้านล่างเพื่อยืนยัน",
+    "groupNameField": "ชื่อกลุ่ม",
+    "ErrorToast": {
+      "title": "ลบกลุ่มไม่สำเร็จ",
+      "description": "กลุ่มอาจถูกเปลี่ยนชื่อหรือถูกลบไปแล้ว โปรดโหลดหน้านี้ใหม่แล้วลองอีกครั้ง"
+    }
+  },
+  "DeleteGroupNotice": {
+    "title": "กลุ่มนี้อยู่ในกำหนดการลบ",
+    "description": "กลุ่มนี้อยู่ในกำหนดการลบและจะถูกลบถาวรในวันที่ {date} หากต้องการกู้คืน ให้กดปุ่มด้านล่าง",
+    "restore": "กู้คืนกลุ่ม",
+    "pastDeadline": "กลุ่มนี้อยู่ในกำหนดการลบและจะถูกลบถาวรในอีกไม่นาน ไม่สามารถกู้คืนได้แล้ว",
+    "ErrorToast": {
+      "title": "กู้คืนกลุ่มไม่สำเร็จ",
+      "description": "กลุ่มอาจถูกกู้คืนไปแล้ว หรือเลยกำหนดวันลบแล้ว โปรดโหลดหน้านี้ใหม่เพื่อดูสถานะล่าสุด"
+    }
+  },
+  "ExpenseForm": {
+    "Income": {
+      "create": "เพิ่มรายรับ",
+      "edit": "แก้ไขรายรับ",
+      "TitleField": {
+        "label": "ชื่อรายรับ",
+        "placeholder": "มื้อเย็นวันจันทร์",
+        "description": "กรอกคำอธิบายของรายรับ"
+      },
+      "DateField": {
+        "label": "วันที่รับเงิน",
+        "description": "กรอกวันที่ได้รับเงิน"
+      },
+      "currencyField": {
+        "label": "สกุลเงินของรายรับ",
+        "description": "สกุลเงินที่ได้รับ"
+      },
+      "categoryFieldDescription": "เลือกหมวดหมู่ของรายรับ",
+      "paidByField": {
+        "label": "รับโดย",
+        "description": "เลือกสมาชิกที่ได้รับเงิน"
+      },
+      "paidFor": {
+        "title": "รับแทน",
+        "description": "เลือกว่ารับเงินแทนใคร"
+      },
+      "splitModeDescription": "เลือกวิธีแบ่งรายรับ",
+      "attachDescription": "ดูและแนบใบเสร็จของรายรับ"
+    },
+    "Expense": {
+      "create": "เพิ่มค่าใช้จ่าย",
+      "edit": "แก้ไขค่าใช้จ่าย",
+      "TitleField": {
+        "label": "ชื่อค่าใช้จ่าย",
+        "placeholder": "มื้อเย็นวันจันทร์",
+        "description": "กรอกคำอธิบายของค่าใช้จ่าย"
+      },
+      "DateField": {
+        "label": "วันที่จ่าย",
+        "description": "กรอกวันที่จ่ายเงิน"
+      },
+      "currencyField": {
+        "label": "สกุลเงินของค่าใช้จ่าย",
+        "description": "สกุลเงินที่ใช้จ่าย"
+      },
+      "categoryFieldDescription": "เลือกหมวดหมู่ของค่าใช้จ่าย",
+      "paidByField": {
+        "label": "จ่ายโดย",
+        "placeholder": "เลือกสมาชิก",
+        "description": "เลือกสมาชิกที่เป็นผู้จ่าย"
+      },
+      "recurrenceRule": {
+        "label": "การเกิดซ้ำ",
+        "description": "เลือกความถี่ที่ค่าใช้จ่ายนี้จะเกิดซ้ำ",
+        "none": "ไม่ซ้ำ",
+        "daily": "ทุกวัน",
+        "weekly": "ทุกสัปดาห์",
+        "monthly": "ทุกเดือน",
+        "yearly": "ทุกปี"
+      },
+      "paidFor": {
+        "title": "จ่ายให้",
+        "description": "เลือกว่าจ่ายให้ใครบ้าง"
+      },
+      "splitModeDescription": "เลือกวิธีหารค่าใช้จ่าย",
+      "attachDescription": "ดูและแนบใบเสร็จของค่าใช้จ่าย"
+    },
+    "amountField": {
+      "label": "จำนวนเงิน"
+    },
+    "conversionUnavailable": "หากต้องการกำหนดสกุลเงินแยกตามค่าใช้จ่ายและแปลงจำนวนเงิน ให้เลือกสกุลเงินของกลุ่มที่ไม่ใช่แบบกำหนดเอง",
+    "originalAmountField": {
+      "label": "จำนวนเงินที่จะแปลง",
+      "repaymentLabel": "จำนวนเงินที่ต้องโอน",
+      "repaymentDescription": "แปลงจากจำนวนเงินด้านบน ซึ่งเป็นยอดที่ใช้เคลียร์ยอดคงเหลือ"
+    },
+    "conversionRateField": {
+      "useApi": "ใช้อัตราจาก Frankfurter",
+      "useCustom": "กำหนดอัตราเอง",
+      "label": "อัตราแลกเปลี่ยน"
+    },
+    "conversionRateState": {
+      "loading": "กำลังดึงอัตราแลกเปลี่ยน…",
+      "success": "อัตราที่ได้:",
+      "error": "ขออภัย ดึงอัตราล่าสุดไม่สำเร็จ",
+      "staleRate": "ใช้อัตรา:",
+      "noRate": "กรอกอัตราที่กำหนดเองด้านล่าง",
+      "currencyNotFound": "ขออภัย Frankfurter ไม่มีอัตราของสกุลเงินนี้ในวันดังกล่าว",
+      "noDate": "กรอกวันที่ของค่าใช้จ่ายเพื่อดึงอัตราแลกเปลี่ยน",
+      "dateMismatch": "อัตรา ณ วันที่ {date}",
+      "refresh": "รีเฟรช",
+      "customRate": "ใช้อัตราที่กำหนดเอง"
+    },
+    "isReimbursementField": {
+      "label": "รายการนี้เป็นการชำระคืน"
+    },
+    "categoryField": {
+      "label": "หมวดหมู่"
+    },
+    "notesField": {
+      "label": "บันทึกเพิ่มเติม"
+    },
+    "selectNone": "ไม่เลือกเลย",
+    "selectAll": "เลือกทั้งหมด",
+    "shares": "ส่วน",
+    "advancedOptions": "ตัวเลือกการหารขั้นสูง…",
+    "SplitModeField": {
+      "label": "วิธีหาร",
+      "evenly": "หารเท่า ๆ กัน",
+      "byShares": "หารไม่เท่ากัน – ตามจำนวนส่วน",
+      "byPercentage": "หารไม่เท่ากัน – ตามเปอร์เซ็นต์",
+      "byAmount": "หารไม่เท่ากัน – ตามจำนวนเงิน",
+      "saveAsDefault": "บันทึกเป็นวิธีหารเริ่มต้น"
+    },
+    "DeletePopup": {
+      "label": "ลบ",
+      "title": "ลบค่าใช้จ่ายนี้?",
+      "description": "ต้องการลบค่าใช้จ่ายนี้จริงหรือไม่? การดำเนินการนี้ย้อนกลับไม่ได้",
+      "yes": "ใช่",
+      "cancel": "ยกเลิก"
+    },
+    "attachDocuments": "แนบเอกสาร",
+    "create": "สร้าง",
+    "creating": "กำลังสร้าง…",
+    "save": "บันทึก",
+    "saving": "กำลังบันทึก…",
+    "cancel": "ยกเลิก",
+    "reimbursement": "การชำระคืน"
+  },
+  "ExpenseDocumentsInput": {
+    "TooBigToast": {
+      "title": "ไฟล์มีขนาดใหญ่เกินไป",
+      "description": "ขนาดไฟล์สูงสุดที่อัปโหลดได้คือ {maxSize} แต่ไฟล์ของคุณมีขนาด {size}"
+    },
+    "ErrorToast": {
+      "title": "อัปโหลดเอกสารไม่สำเร็จ",
+      "description": "เกิดข้อผิดพลาดขณะอัปโหลดเอกสาร โปรดลองใหม่ภายหลังหรือเลือกไฟล์อื่น",
+      "retry": "ลองใหม่"
+    }
+  },
+  "CreateFromReceipt": {
+    "Dialog": {
+      "triggerTitle": "สร้างค่าใช้จ่ายจากใบเสร็จ",
+      "title": "สร้างจากใบเสร็จ",
+      "description": "ดึงข้อมูลค่าใช้จ่ายจากรูปถ่ายใบเสร็จ",
+      "body": "อัปโหลดรูปถ่ายใบเสร็จ แล้วเราจะสแกนเพื่อดึงข้อมูลค่าใช้จ่ายให้หากทำได้",
+      "selectImage": "เลือกรูปภาพ…",
+      "titleLabel": "ชื่อรายการ:",
+      "categoryLabel": "หมวดหมู่:",
+      "amountLabel": "จำนวนเงิน:",
+      "dateLabel": "วันที่:",
+      "editNext": "คุณแก้ไขข้อมูลค่าใช้จ่ายได้ในขั้นตอนถัดไป",
+      "continue": "ดำเนินการต่อ"
+    },
+    "unknown": "ไม่ทราบ",
+    "TooBigToast": {
+      "title": "ไฟล์มีขนาดใหญ่เกินไป",
+      "description": "ขนาดไฟล์สูงสุดที่อัปโหลดได้คือ {maxSize} แต่ไฟล์ของคุณมีขนาด {size}"
+    },
+    "ErrorToast": {
+      "title": "อัปโหลดเอกสารไม่สำเร็จ",
+      "description": "เกิดข้อผิดพลาดขณะอัปโหลดเอกสาร โปรดลองใหม่ภายหลังหรือเลือกไฟล์อื่น",
+      "retry": "ลองใหม่"
+    }
+  },
+  "Balances": {
+    "title": "ยอดคงเหลือ",
+    "description": "ยอดเงินที่สมาชิกแต่ละคนจ่ายไปหรือมีคนจ่ายให้",
+    "Reimbursements": {
+      "title": "การชำระคืนที่แนะนำ",
+      "description": "วิธีชำระคืนระหว่างสมาชิกที่แนะนำ โดยให้มีจำนวนการโอนน้อยที่สุด",
+      "noImbursements": "ดูเหมือนว่ากลุ่มของคุณไม่ต้องชำระคืนใด ๆ 😁",
+      "owes": "<strong>{from}</strong> ต้องจ่ายให้ <strong>{to}</strong>",
+      "markAsPaid": "ทำเครื่องหมายว่าจ่ายแล้ว"
+    }
+  },
+  "Stats": {
+    "title": "สถิติ",
+    "range": {
+      "label": "ช่วงเวลา",
+      "all": "ทั้งหมด",
+      "thisMonth": "เดือนนี้",
+      "last30": "30 วันล่าสุด",
+      "thisYear": "ปีนี้",
+      "custom": "กำหนดช่วงเอง",
+      "from": "ตั้งแต่",
+      "to": "ถึง"
+    },
+    "Totals": {
+      "title": "ยอดรวม",
+      "description": "สรุปการใช้จ่ายของทั้งกลุ่ม",
+      "groupSpendings": "รายจ่ายรวมของกลุ่ม",
+      "groupEarnings": "รายรับรวมของกลุ่ม",
+      "yourSpendings": "รายจ่ายรวมของคุณ",
+      "yourEarnings": "รายรับรวมของคุณ",
+      "yourShare": "ส่วนที่คุณต้องรับผิดชอบทั้งหมด"
+    },
+    "Summary": {
+      "title": "สรุป",
+      "description": "ตัวเลขสำคัญของช่วงเวลาที่เลือก",
+      "empty": "ยังไม่มีค่าใช้จ่าย",
+      "expenseCount": "จำนวนรายการ",
+      "averageExpense": "ค่าใช้จ่ายเฉลี่ย",
+      "largestExpense": "ค่าใช้จ่ายสูงสุด",
+      "activeSpan": "ช่วงที่มีความเคลื่อนไหว"
+    },
+    "OverTime": {
+      "title": "การใช้จ่ายตามช่วงเวลา",
+      "description": "ยอดใช้จ่ายรวมของกลุ่มในแต่ละเดือน เลือกเดือนเพื่อดูรายการค่าใช้จ่าย",
+      "empty": "ยังไม่มีค่าใช้จ่าย",
+      "showExpenses": "แสดงค่าใช้จ่ายของ{month}",
+      "detailsDescription": "ค่าใช้จ่ายในเดือนนี้ภายในช่วงเวลาที่เลือก",
+      "detailsEmpty": "ไม่มีค่าใช้จ่ายในเดือนนี้"
+    },
+    "ByParticipant": {
+      "title": "การใช้จ่ายตามสมาชิก",
+      "description": "ยอดที่สมาชิกแต่ละคนจ่ายไป และส่วนที่ต้องรับผิดชอบ",
+      "empty": "ยังไม่มีค่าใช้จ่าย",
+      "participant": "สมาชิก",
+      "paid": "จ่ายไป",
+      "count": "จำนวน",
+      "share": "ส่วนที่ต้องจ่าย"
+    },
+    "ByCategory": {
+      "title": "การใช้จ่ายตามหมวดหมู่",
+      "description": "ยอดใช้จ่ายรวมในแต่ละหมวดหมู่ เลือกหมวดหมู่เพื่อดูรายการค่าใช้จ่าย",
+      "empty": "ยังไม่มีค่าใช้จ่าย",
+      "showExpenses": "แสดงค่าใช้จ่ายในหมวด {category}",
+      "detailsDescription": "ค่าใช้จ่ายในหมวดหมู่นี้ภายในช่วงเวลาที่เลือก",
+      "detailsEmpty": "ไม่มีค่าใช้จ่ายในหมวดหมู่นี้"
+    },
+    "Recurring": {
+      "title": "ค่าใช้จ่ายประจำ",
+      "description": "ประมาณการค่าใช้จ่ายประจำที่ยังใช้งานอยู่ของกลุ่ม",
+      "estimatedMonthly": "ประมาณการต่อเดือน",
+      "estimatedYearly": "{amount} ต่อปี",
+      "period": {
+        "DAILY": "{count, plural, other {ค่าใช้จ่ายรายวัน # รายการ}}",
+        "WEEKLY": "{count, plural, other {ค่าใช้จ่ายรายสัปดาห์ # รายการ}}",
+        "MONTHLY": "{count, plural, other {ค่าใช้จ่ายรายเดือน # รายการ}}",
+        "YEARLY": "{count, plural, other {ค่าใช้จ่ายรายปี # รายการ}}"
+      }
+    },
+    "MonthlySpending": {
+      "title": "การใช้จ่ายรายเดือน",
+      "description": "การใช้จ่ายแยกตามเดือนและหมวดหมู่ในช่วงเวลาที่เลือก",
+      "groupingLabel": "การจัดกลุ่มหมวดหมู่",
+      "chartTypeLabel": "ประเภทแผนภูมิ",
+      "stackedTitle": "หมวดหมู่รายเดือน",
+      "roundAmountsLabel": "ปัดเศษจำนวนเงิน",
+      "noData": "ยังไม่มีข้อมูลการใช้จ่าย",
+      "ChartTypes": {
+        "bars": "แท่งแนวนอนแบบซ้อน",
+        "columns": "แท่งแนวตั้งแบบซ้อน"
+      },
+      "GroupingOptions": {
+        "categoryGroup": "หมวดหมู่หลัก",
+        "category": "หมวดหมู่ย่อย"
+      }
+    }
+  },
+  "Activity": {
+    "title": "กิจกรรม",
+    "description": "ภาพรวมกิจกรรมทั้งหมดในกลุ่มนี้",
+    "noActivity": "ยังไม่มีกิจกรรมในกลุ่มของคุณ",
+    "someone": "ใครบางคน",
+    "settingsModified": "<strong>{participant}</strong> แก้ไขการตั้งค่ากลุ่ม",
+    "expenseCreated": "<strong>{participant}</strong> เพิ่มค่าใช้จ่าย <em>{expense}</em>",
+    "expenseUpdated": "<strong>{participant}</strong> แก้ไขค่าใช้จ่าย <em>{expense}</em>",
+    "expenseDeleted": "<strong>{participant}</strong> ลบค่าใช้จ่าย <em>{expense}</em>",
+    "Groups": {
+      "today": "วันนี้",
+      "yesterday": "เมื่อวาน",
+      "earlierThisWeek": "ก่อนหน้านี้ในสัปดาห์นี้",
+      "lastWeek": "สัปดาห์ที่แล้ว",
+      "earlierThisMonth": "ก่อนหน้านี้ในเดือนนี้",
+      "lastMonth": "เดือนที่แล้ว",
+      "earlierThisYear": "ก่อนหน้านี้ในปีนี้",
+      "lastYear": "ปีที่แล้ว",
+      "older": "เก่ากว่านั้น"
+    },
+    "groupDeletionScheduled": "<strong>{participant}</strong> ตั้งกำหนดการลบกลุ่ม",
+    "groupRestored": "<strong>{participant}</strong> กู้คืนกลุ่ม"
+  },
+  "Information": {
+    "title": "ข้อมูล",
+    "description": "ใช้พื้นที่นี้เพิ่มข้อมูลที่เป็นประโยชน์กับสมาชิกในกลุ่ม",
+    "empty": "ยังไม่มีข้อมูลกลุ่ม"
+  },
+  "Settings": {
+    "title": "การตั้งค่า"
+  },
+  "Share": {
+    "title": "แชร์",
+    "description": "แชร์ URL ของกลุ่มให้สมาชิกคนอื่น เพื่อให้พวกเขาดูกลุ่มและเพิ่มค่าใช้จ่ายได้",
+    "copyLink": "คัดลอกลิงก์",
+    "shareLink": "แชร์ลิงก์",
+    "warning": "คำเตือน!",
+    "warningHelp": "ทุกคนที่มี URL ของกลุ่มจะดูและแก้ไขค่าใช้จ่ายได้ โปรดแชร์อย่างระมัดระวัง!",
+    "qrCode": {
+      "title": "แชร์ผ่านคิวอาร์โค้ด",
+      "description": "สแกนคิวอาร์โค้ดนี้เพื่อเปิดกลุ่มบนอุปกรณ์ใดก็ได้",
+      "download": "ดาวน์โหลดคิวอาร์โค้ด"
+    }
+  },
+  "SchemaErrors": {
+    "min1": "กรอกอย่างน้อย 1 ตัวอักษร",
+    "min2": "กรอกอย่างน้อย 2 ตัวอักษร",
+    "max5": "กรอกได้ไม่เกิน 5 ตัวอักษร",
+    "max50": "กรอกได้ไม่เกิน 50 ตัวอักษร",
+    "max200": "กรอกได้ไม่เกิน 200 ตัวอักษร",
+    "max5000": "กรอกได้ไม่เกิน 5,000 ตัวอักษร",
+    "max10000": "กรอกได้ไม่เกิน 10,000 ตัวอักษร",
+    "duplicateParticipantName": "มีสมาชิกคนอื่นใช้ชื่อนี้แล้ว",
+    "titleRequired": "โปรดกรอกชื่อรายการ",
+    "invalidNumber": "ตัวเลขไม่ถูกต้อง",
+    "amountRequired": "โปรดกรอกจำนวนเงิน",
+    "amountNotZero": "จำนวนเงินต้องไม่เป็นศูนย์",
+    "amountTenMillion": "จำนวนเงินต้องน้อยกว่า 10,000,000",
+    "ratePositive": "อัตราต้องมากกว่าศูนย์",
+    "paidByRequired": "โปรดเลือกสมาชิก",
+    "paidForMin1": "ต้องเลือกผู้ร่วมจ่ายอย่างน้อย 1 คน",
+    "noZeroShares": "ทุกส่วนต้องมากกว่า 0",
+    "amountSum": "ยอดรวมเท่ากับ {sum} ซึ่ง{direction, select, over {มากกว่า} other {น้อยกว่า}}ยอดค่าใช้จ่าย ({amount}) อยู่ {difference}",
+    "percentageSum": "เปอร์เซ็นต์รวมเท่ากับ {sum}% ซึ่ง{direction, select, over {มากกว่า} other {น้อยกว่า}} 100% อยู่ {difference}%"
+  },
+  "Categories": {
+    "search": "ค้นหาหมวดหมู่...",
+    "noCategory": "ไม่พบหมวดหมู่",
+    "Uncategorized": {
+      "heading": "ไม่มีหมวดหมู่",
+      "General": "ทั่วไป",
+      "Payment": "การชำระเงิน"
+    },
+    "Entertainment": {
+      "heading": "ความบันเทิง",
+      "Entertainment": "ความบันเทิง",
+      "Games": "เกม",
+      "Movies": "ภาพยนตร์",
+      "Music": "เพลง",
+      "Sports": "กีฬา"
+    },
+    "Food and Drink": {
+      "heading": "อาหารและเครื่องดื่ม",
+      "Food and Drink": "อาหารและเครื่องดื่ม",
+      "Dining Out": "ทานข้าวนอกบ้าน",
+      "Groceries": "ของสดและของใช้",
+      "Liquor": "เครื่องดื่มแอลกอฮอล์"
+    },
+    "Home": {
+      "heading": "บ้าน",
+      "Home": "บ้าน",
+      "Electronics": "เครื่องใช้ไฟฟ้า",
+      "Furniture": "เฟอร์นิเจอร์",
+      "Household Supplies": "ของใช้ในบ้าน",
+      "Maintenance": "ซ่อมแซม",
+      "Mortgage": "ผ่อนบ้าน",
+      "Pets": "สัตว์เลี้ยง",
+      "Rent": "ค่าเช่า",
+      "Services": "บริการ"
+    },
+    "Life": {
+      "heading": "ชีวิตประจำวัน",
+      "Childcare": "ดูแลเด็ก",
+      "Clothing": "เสื้อผ้า",
+      "Donation": "บริจาค",
+      "Education": "การศึกษา",
+      "Gifts": "ของขวัญ",
+      "Insurance": "ประกัน",
+      "Medical Expenses": "ค่ารักษาพยาบาล",
+      "Taxes": "ภาษี"
+    },
+    "Transportation": {
+      "heading": "การเดินทาง",
+      "Transportation": "การเดินทาง",
+      "Bicycle": "จักรยาน",
+      "Bus/Train": "รถเมล์/รถไฟ",
+      "Car": "รถยนต์",
+      "Gas/Fuel": "น้ำมัน/เชื้อเพลิง",
+      "Hotel": "โรงแรม",
+      "Parking": "ที่จอดรถ",
+      "Plane": "เครื่องบิน",
+      "Taxi": "แท็กซี่"
+    },
+    "Utilities": {
+      "heading": "สาธารณูปโภค",
+      "Utilities": "สาธารณูปโภค",
+      "Cleaning": "ทำความสะอาด",
+      "Electricity": "ค่าไฟ",
+      "Heat/Gas": "แก๊ส/ระบบทำความร้อน",
+      "Trash": "ค่าเก็บขยะ",
+      "TV/Phone/Internet": "ทีวี/โทรศัพท์/อินเทอร์เน็ต",
+      "Water": "ค่าน้ำ"
+    }
+  },
+  "Currencies": {
+    "search": "ค้นหาสกุลเงิน...",
+    "noCurrency": "ไม่พบสกุลเงิน",
+    "custom": {
+      "heading": "กำหนดเอง"
+    },
+    "common": {
+      "heading": "ใช้บ่อยที่สุด"
+    },
+    "other": {
+      "heading": "สกุลเงินอื่น ๆ"
+    }
+  },
+  "Pwa": {
+    "updateTitle": "มีอัปเดตใหม่",
+    "updateDescription": "Spliit มีเวอร์ชันใหม่แล้ว",
+    "reload": "โหลดใหม่"
+  }
+}
