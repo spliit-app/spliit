@@ -10,9 +10,14 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
 // Prisma 7 ships a Rust-free client and requires an explicit driver adapter.
 // We use the `pg` adapter with the pooled connection string.
 function createPrismaClient() {
-  const adapter = new PrismaPg({
-    connectionString: process.env['POSTGRES_PRISMA_URL'],
-  })
+  // Accept the names used by the Vercel Prisma Postgres integration as
+  // fallbacks, so the app runs without duplicating the secret values.
+  const connectionString =
+    process.env['POSTGRES_PRISMA_URL'] ??
+    process.env['DATABASE_URL_POOLED'] ??
+    process.env['DATABASE_URL'] ??
+    process.env['POSTGRES_URL']
+  const adapter = new PrismaPg({ connectionString })
   const client = new PrismaClient({
     adapter,
     // log: [{ emit: 'stdout', level: 'query' }],

@@ -35,8 +35,20 @@ const interpretEnvVarAsList = (val: unknown): unknown =>
 
 const envSchema = z
   .object({
-    POSTGRES_URL_NON_POOLING: z.string().url(),
-    POSTGRES_PRISMA_URL: z.string().url(),
+    // Accept the names used by the Vercel Prisma Postgres/Neon integrations
+    // when the canonical Spliit names are not set.
+    POSTGRES_URL_NON_POOLING: z.preprocess(
+      (val) => val ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL,
+      z.string().url(),
+    ),
+    POSTGRES_PRISMA_URL: z.preprocess(
+      (val) =>
+        val ??
+        process.env.DATABASE_URL_POOLED ??
+        process.env.DATABASE_URL ??
+        process.env.POSTGRES_URL,
+      z.string().url(),
+    ),
     // Runtime override for the public base URL, so a prebuilt image can be
     // told where it is reachable without a rebuild. Takes precedence over
     // NEXT_PUBLIC_BASE_URL, which is baked in at build time.
