@@ -89,6 +89,12 @@ const envSchema = z
     S3_UPLOAD_BUCKET: z.string().optional(),
     S3_UPLOAD_REGION: z.string().optional(),
     S3_UPLOAD_ENDPOINT: z.string().optional(),
+    // Public base URL used to rewrite uploaded document URLs on S3-compatible
+    // providers whose S3 API endpoint is private (e.g. Cloudflare R2).
+    S3_PUBLIC_URL_BASE: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().url().optional(),
+    ),
     // Lets users delete a group, after a grace period. Requires CRON_SECRET, as
     // groups are only purged by a scheduled call to /api/cron.
     ENABLE_GROUP_DELETION: z.preprocess(

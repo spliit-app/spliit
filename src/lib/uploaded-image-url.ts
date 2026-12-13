@@ -20,6 +20,14 @@ function getAllowedUploadHosts(): string[] {
       `${env.S3_UPLOAD_BUCKET}.s3.${env.S3_UPLOAD_REGION}.amazonaws.com`,
     )
   }
+  if (env.S3_PUBLIC_URL_BASE) {
+    // public URL of providers whose S3 API endpoint is not readable publicly
+    try {
+      hosts.push(new URL(env.S3_PUBLIC_URL_BASE).hostname)
+    } catch {
+      // ignore an unparseable public base; it contributes no allowed host
+    }
+  }
   return hosts
 }
 
@@ -48,11 +56,31 @@ export function isAllowedUploadUrl(rawUrl: string): boolean {
  */
 export function getUploadKeyFromUrl(rawUrl: string): string | null {
   if (!env.S3_UPLOAD_BUCKET || !isAllowedUploadUrl(rawUrl)) return null
-  let path: string
+  let url: URL
   try {
-    path = decodeURIComponent(new URL(rawUrl).pathname)
+    url = new URL(rawUrl)
   } catch {
     return null
+  }
+  let path: string
+  try {
+    path = decodeURIComponent(url.pathname)
+  } catch {
+    return null
+  }
+  if (env.S3_PUBLIC_URL_BASE) {
+    try {
+      const base = new URL(env.S3_PUBLIC_URL_BASE)
+      const basePath = base.pathname.replace(/\/+$/, '')
+      if (
+        url.hostname === base.hostname &&
+        (path === basePath || path.startsWith(`${basePath}/`))
+      ) {
+        return path.slice(basePath.length + 1) || null
+      }
+    } catch {
+      // an unparseable public base contributes no key
+    }
   }
   let prefix = '/'
   if (env.S3_UPLOAD_ENDPOINT) {

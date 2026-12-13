@@ -1475,6 +1475,7 @@ export function ExpenseForm({
                   <ExpenseDocumentsInput
                     documents={field.value ?? []}
                     updateDocuments={field.onChange}
+                    publicUrlBase={runtimeFeatureFlags.s3PublicUrlBase}
                     onDocumentAttached={() =>
                       sendEvent(
                         { event: 'expense: attach document', props: {} },

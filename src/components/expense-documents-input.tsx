@@ -31,6 +31,11 @@ type Props = {
   updateDocuments: (documents: ExpenseFormValues['documents']) => void
   /** Called once per document successfully uploaded. */
   onDocumentAttached?: () => void
+  /**
+   * Public base URL for uploaded documents, used with S3-compatible providers
+   * whose S3 API endpoint is not publicly readable (e.g. Cloudflare R2).
+   */
+  publicUrlBase?: string | null
 }
 
 const MAX_FILE_SIZE = 5 * 1024 ** 2
@@ -39,6 +44,7 @@ export function ExpenseDocumentsInput({
   documents,
   updateDocuments,
   onDocumentAttached,
+  publicUrlBase,
 }: Props) {
   const locale = useLocale()
   const t = useTranslations('ExpenseDocumentsInput')
@@ -64,8 +70,15 @@ export function ExpenseDocumentsInput({
         setPending(true)
         const { width, height } = await getImageData(file)
         if (!width || !height) throw new Error('Cannot get image dimensions')
-        const { url } = await uploadToS3(file)
-        updateDocuments([...documents, { id: randomId(), url, width, height }])
+        const { url, key } = await uploadToS3(file)
+        const documentUrl =
+          publicUrlBase && key
+            ? `${publicUrlBase.replace(/\/+$/, '')}/${key}`
+            : url
+        updateDocuments([
+          ...documents,
+          { id: randomId(), url: documentUrl, width, height },
+        ])
         onDocumentAttached?.()
       } catch (err) {
         console.error(err)

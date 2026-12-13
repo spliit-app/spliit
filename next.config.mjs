@@ -22,6 +22,17 @@ if (process.env.S3_UPLOAD_ENDPOINT) {
   })
 }
 
+// Public URL for providers whose S3 API endpoint is private (e.g. R2)
+if (process.env.S3_PUBLIC_URL_BASE) {
+  try {
+    remotePatterns.push({
+      hostname: new URL(process.env.S3_PUBLIC_URL_BASE).hostname,
+    })
+  } catch {
+    // an unparseable value contributes no remote pattern
+  }
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Emit a self-contained server into .next/standalone, containing only the
