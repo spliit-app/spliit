@@ -478,7 +478,14 @@ export function ExpenseForm({
   // Original currency -> group currency, for regular expenses.
   useEffect(() => {
     if (convertFromGroupCurrency || !conversionRequired) return
-    if (!form.getFieldState('originalAmount').isTouched) return
+    // Leave the amount alone until the user edits the original amount or the
+    // conversion rate. Editing only the rate of a saved expense must still
+    // recompute the amount from the stored original amount.
+    if (
+      !form.getFieldState('originalAmount').isTouched &&
+      !form.getFieldState('conversionRate').isDirty
+    )
+      return
     const originalAmount = form.getValues('originalAmount') ?? 0
     const conversionRate = form.getValues('conversionRate')
 
