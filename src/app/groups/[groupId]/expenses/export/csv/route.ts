@@ -69,6 +69,7 @@ export async function GET(
           paidFor: { select: { participantId: true, shares: true } },
           isReimbursement: true,
           splitMode: true,
+          documents: { select: { url: true } },
         },
       },
       participants: { select: { id: true, name: true } },
@@ -116,6 +117,7 @@ export async function GET(
     { label: 'Conversion rate', value: 'conversionRate' },
     { label: 'Is Reimbursement', value: 'isReimbursement' },
     { label: 'Split mode', value: 'splitMode' },
+    { label: 'Receipts', value: 'documents' },
     ...group.participants.map((participant) => ({
       label: escapeCsvFormula(participant.name),
       value: participant.name,
@@ -145,6 +147,7 @@ export async function GET(
         : null,
       isReimbursement: expense.isReimbursement ? 'Yes' : 'No',
       splitMode: splitModeLabel[expense.splitMode],
+      documents: expense.documents.map((document) => document.url).join(' '),
       ...Object.fromEntries(
         group.participants.map((participant) => {
           const isPaidByParticipant = expense.paidById === participant.id

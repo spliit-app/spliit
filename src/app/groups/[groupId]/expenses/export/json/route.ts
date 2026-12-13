@@ -32,6 +32,7 @@ export async function GET(
           splitMode: true,
           recurrenceRule: true,
           notes: true,
+          documents: { select: { url: true, width: true, height: true } },
         },
         orderBy: [{ expenseDate: 'asc' }, { createdAt: 'asc' }],
       },
