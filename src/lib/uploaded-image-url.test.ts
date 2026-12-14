@@ -10,6 +10,7 @@ const mockEnv = env as {
   S3_UPLOAD_ENDPOINT?: string
   S3_UPLOAD_BUCKET?: string
   S3_UPLOAD_REGION?: string
+  S3_PUBLIC_URL_BASE?: string
 }
 
 describe('isAllowedUploadUrl', () => {
@@ -17,6 +18,7 @@ describe('isAllowedUploadUrl', () => {
     delete mockEnv.S3_UPLOAD_ENDPOINT
     delete mockEnv.S3_UPLOAD_BUCKET
     delete mockEnv.S3_UPLOAD_REGION
+    delete mockEnv.S3_PUBLIC_URL_BASE
   })
 
   describe('with a custom S3 endpoint configured', () => {
@@ -142,6 +144,33 @@ describe('isAllowedUploadUrl', () => {
     })
   })
 
+  describe('with a public URL base configured', () => {
+    beforeEach(() => {
+      mockEnv.S3_UPLOAD_ENDPOINT = 'https://account.r2.cloudflarestorage.com'
+      mockEnv.S3_PUBLIC_URL_BASE = 'https://pub-abc123.r2.dev'
+    })
+
+    it('allows URLs on the public base host', () => {
+      expect(
+        isAllowedUploadUrl('https://pub-abc123.r2.dev/document-1.jpg'),
+      ).toBe(true)
+    })
+
+    it('keeps the upload endpoint host allowed', () => {
+      expect(
+        isAllowedUploadUrl(
+          'https://account.r2.cloudflarestorage.com/my-bucket/document-1.jpg',
+        ),
+      ).toBe(true)
+    })
+
+    it('rejects an unrelated host', () => {
+      expect(
+        isAllowedUploadUrl('https://evil.example.com/document-1.jpg'),
+      ).toBe(false)
+    })
+  })
+
   describe('with an unparseable endpoint', () => {
     it('contributes no allowed host and rejects everything', () => {
       mockEnv.S3_UPLOAD_ENDPOINT = 'http://[not a valid url'
@@ -157,6 +186,7 @@ describe('getUploadKeyFromUrl', () => {
     delete mockEnv.S3_UPLOAD_ENDPOINT
     delete mockEnv.S3_UPLOAD_BUCKET
     delete mockEnv.S3_UPLOAD_REGION
+    delete mockEnv.S3_PUBLIC_URL_BASE
   })
 
   describe('on AWS', () => {
@@ -221,6 +251,31 @@ describe('getUploadKeyFromUrl', () => {
       expect(
         getUploadKeyFromUrl('https://minio.example.com:9000/my-bucket/'),
       ).toBeNull()
+    })
+  })
+
+  describe('with a public URL base', () => {
+    beforeEach(() => {
+      mockEnv.S3_UPLOAD_BUCKET = 'my-bucket'
+      mockEnv.S3_UPLOAD_ENDPOINT = 'https://account.r2.cloudflarestorage.com'
+      mockEnv.S3_PUBLIC_URL_BASE = 'https://pub-abc123.r2.dev'
+    })
+
+    it('returns the key from the public URL', () => {
+      expect(
+        getUploadKeyFromUrl('https://pub-abc123.r2.dev/document-1.jpg'),
+      ).toBe('document-1.jpg')
+    })
+
+    it('handles a base mounted under a path', () => {
+      mockEnv.S3_PUBLIC_URL_BASE = 'https://cdn.example.com/receipts'
+      expect(
+        getUploadKeyFromUrl('https://cdn.example.com/receipts/2026/doc.jpg'),
+      ).toBe('2026/doc.jpg')
+    })
+
+    it('returns null for the base root', () => {
+      expect(getUploadKeyFromUrl('https://pub-abc123.r2.dev/')).toBeNull()
     })
   })
 

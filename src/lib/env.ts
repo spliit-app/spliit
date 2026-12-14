@@ -35,8 +35,20 @@ const interpretEnvVarAsList = (val: unknown): unknown =>
 
 const envSchema = z
   .object({
-    POSTGRES_URL_NON_POOLING: z.string().url(),
-    POSTGRES_PRISMA_URL: z.string().url(),
+    // Accept the names used by the Vercel Prisma Postgres/Neon integrations
+    // when the canonical Spliit names are not set.
+    POSTGRES_URL_NON_POOLING: z.preprocess(
+      (val) => val ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL,
+      z.string().url(),
+    ),
+    POSTGRES_PRISMA_URL: z.preprocess(
+      (val) =>
+        val ??
+        process.env.DATABASE_URL_POOLED ??
+        process.env.DATABASE_URL ??
+        process.env.POSTGRES_URL,
+      z.string().url(),
+    ),
     // Runtime override for the public base URL, so a prebuilt image can be
     // told where it is reachable without a rebuild. Takes precedence over
     // NEXT_PUBLIC_BASE_URL, which is baked in at build time.
@@ -77,6 +89,12 @@ const envSchema = z
     S3_UPLOAD_BUCKET: z.string().optional(),
     S3_UPLOAD_REGION: z.string().optional(),
     S3_UPLOAD_ENDPOINT: z.string().optional(),
+    // Public base URL used to rewrite uploaded document URLs on S3-compatible
+    // providers whose S3 API endpoint is private (e.g. Cloudflare R2).
+    S3_PUBLIC_URL_BASE: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().url().optional(),
+    ),
     // Lets users delete a group, after a grace period. Requires CRON_SECRET, as
     // groups are only purged by a scheduled call to /api/cron.
     ENABLE_GROUP_DELETION: z.preprocess(

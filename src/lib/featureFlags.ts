@@ -18,6 +18,7 @@ export async function getRuntimeFeatureFlags() {
     enableExpenseDocuments:
       parseFlag(process.env.ENABLE_EXPENSE_DOCUMENTS) ||
       env.NEXT_PUBLIC_ENABLE_EXPENSE_DOCUMENTS,
+    s3PublicUrlBase: process.env.S3_PUBLIC_URL_BASE ?? null,
     enableReceiptExtract:
       parseFlag(process.env.ENABLE_RECEIPT_EXTRACT) ||
       env.NEXT_PUBLIC_ENABLE_RECEIPT_EXTRACT,

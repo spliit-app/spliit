@@ -19,7 +19,10 @@ export default defineConfig({
     // the pooled URL when a dedicated direct URL is not configured.
     url:
       process.env.POSTGRES_URL_NON_POOLING ??
+      process.env.DATABASE_URL ??
+      process.env.POSTGRES_URL ??
       process.env.POSTGRES_PRISMA_URL ??
+      process.env.DATABASE_URL_POOLED ??
       '',
   },
 })
