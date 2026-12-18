@@ -1,6 +1,7 @@
 {
   "Homepage": {
     "title": "Dela <strong>Utgifter</strong> med <strong>Vänner & Familj</strong>",
+    "metaTitle": "Spliit · Dela utgifter med vänner och familj",
     "description": "Välkommen till din nya <strong>Dela</strong> instans !",
     "button": {
       "groups": "Gå till grupper",
@@ -9,6 +10,13 @@
   },
   "Header": {
     "groups": "Grupper"
+  },
+  "Errors": {
+    "title": "Något gick fel",
+    "groupTitle": "Kunde inte läsa in den här gruppen",
+    "generic": "Försök igen. Ladda om sidan om problemet kvarstår.",
+    "reference": "Referens: {digest}",
+    "retry": "Försök igen"
   },
   "Footer": {
     "madeIn": "Gjord i Montréal, Québec 🇨🇦",
@@ -51,11 +59,23 @@
   "Groups": {
     "myGroups": "Mina grupper",
     "create": "Skapa",
+    "createGroup": "Skapa grupp",
     "loadingRecent": "Laddar senaste grupper…",
+    "loadError": "Kunde inte läsa in dina grupper. Försök igen.",
+    "retry": "Försök igen",
     "NoRecent": {
       "description": "Du har inte besökt några grupper nyligen.",
       "create": "Skapa en",
       "orAsk": "eller fråga en vän att skicka länken till en existerande."
+    },
+    "GlobalBalance": {
+      "title": "Ditt totala saldo",
+      "description": "Ditt sammanlagda saldo i alla dina grupper.",
+      "owedToYou": "Du får tillbaka",
+      "youOwe": "Du är skyldig",
+      "settledUp": "Du är helt kvitt i alla dina grupper.",
+      "loadError": "Kunde inte läsa in ditt totala saldo. Försök igen.",
+      "retry": "Försök igen"
     },
     "recent": "Senaste grupper",
     "starred": "Stjärnmärkta grupper",
@@ -73,7 +93,17 @@
       "button": "Lägg till via URL",
       "title": "Lägg till en grupp via URL",
       "description": "Om en grupp har delats med dig, kan du klistra in URL här för att lägga till den till din lista.",
-      "error": "Hoppsan, vi hittade inte gruppen från URL du angav…"
+      "error": "Hoppsan, vi hittade inte gruppen från URL du angav…",
+      "urlMode": "Ange URL",
+      "qrMode": "Skanna QR-kod",
+      "scanner": {
+        "startCamera": "Starta kameran",
+        "stopScanning": "Sluta skanna",
+        "permissionDenied": "Kameraåtkomst nekades. Tillåt åtkomst till kameran för att skanna QR-koder.",
+        "noCamera": "Ingen kamera hittades på den här enheten.",
+        "cameraError": "Det gick inte att starta kameran. Försök igen.",
+        "permissionError": "Kunde inte komma åt kameran. Kontrollera behörigheterna."
+      }
     },
     "NotFound": {
       "text": "Denna grupp existerar inte.",
@@ -126,6 +156,29 @@
       "create": "Skapa",
       "creating": "Skapar…",
       "cancel": "Avbryt"
+    },
+    "Delete": {
+      "title": "Ta bort grupp",
+      "description": "Om du tar bort en grupp inaktiveras den i 30 dagar. Därefter tas alla data bort permanent och kan inte återställas."
+    }
+  },
+  "DeleteGroupButton": {
+    "title": "Ta bort grupp",
+    "description": "Vill du verkligen ta bort den här gruppen? Ange gruppnamnet nedan för att bekräfta.",
+    "groupNameField": "Gruppnamn",
+    "ErrorToast": {
+      "title": "Kunde inte ta bort gruppen",
+      "description": "Den kan ha bytt namn eller tagits bort under tiden. Ladda om sidan och försök igen."
+    }
+  },
+  "DeleteGroupNotice": {
+    "title": "Grupp schemalagd för borttagning",
+    "description": "Den här gruppen har schemalagts för borttagning och kommer att tas bort permanent den {date}. Om du vill återställa den klickar du på knappen nedan.",
+    "restore": "Återställ grupp",
+    "pastDeadline": "Den här gruppen har schemalagts för borttagning och kommer att tas bort permanent inom kort. Den kan inte längre återställas.",
+    "ErrorToast": {
+      "title": "Kunde inte återställa gruppen",
+      "description": "Den kan redan ha återställts, eller så har datumet för borttagning passerat. Ladda om sidan för att se aktuell status."
     }
   },
   "ExpenseForm": {
@@ -200,7 +253,9 @@
     },
     "conversionUnavailable": "För att ange en annan valuta per utgift och konvertera belopp, välj en icke-anpassad valuta för gruppen.",
     "originalAmountField": {
-      "label": "Belopp att konvertera"
+      "label": "Belopp att konvertera",
+      "repaymentLabel": "Belopp att överföra",
+      "repaymentDescription": "Omräknat från beloppet ovan, vilket är det som reglerar saldot."
     },
     "conversionRateField": {
       "useApi": "Använd kurser från Frankfurter",
@@ -304,6 +359,16 @@
   },
   "Stats": {
     "title": "Statistik",
+    "range": {
+      "label": "Period",
+      "all": "Hela perioden",
+      "thisMonth": "Denna månad",
+      "last30": "Senaste 30 dagarna",
+      "thisYear": "Detta år",
+      "custom": "Anpassad period",
+      "from": "Från",
+      "to": "Till"
+    },
     "Totals": {
       "title": "Summor",
       "description": "Sammanfattning av utgifter för hela gruppen.",
@@ -312,6 +377,69 @@
       "yourSpendings": "Dina totala utgifter",
       "yourEarnings": "Dina totala intäkter",
       "yourShare": "Din totala andel"
+    },
+    "Summary": {
+      "title": "Sammanfattning",
+      "description": "Nyckeltal för den valda perioden.",
+      "empty": "Det finns inga utgifter ännu.",
+      "expenseCount": "Utgifter",
+      "averageExpense": "Genomsnittlig utgift",
+      "largestExpense": "Största utgift",
+      "activeSpan": "Aktiv period"
+    },
+    "OverTime": {
+      "title": "Utgifter över tid",
+      "description": "Gruppens totala utgifter per månad. Välj en månad för att se dess utgifter.",
+      "empty": "Det finns inga utgifter ännu.",
+      "showExpenses": "Visa utgifter för {month}",
+      "detailsDescription": "Utgifter under den här månaden för den valda perioden.",
+      "detailsEmpty": "Det finns inga utgifter under den här månaden."
+    },
+    "ByParticipant": {
+      "title": "Utgifter per deltagare",
+      "description": "Hur mycket varje deltagare har betalat och respektive andel av utgifterna.",
+      "empty": "Det finns inga utgifter ännu.",
+      "participant": "Deltagare",
+      "paid": "Betalat",
+      "count": "Antal",
+      "share": "Andel"
+    },
+    "ByCategory": {
+      "title": "Utgifter per kategori",
+      "description": "Totalt belopp i varje kategori. Välj en kategori för att se dess utgifter.",
+      "empty": "Det finns inga utgifter ännu.",
+      "showExpenses": "Visa utgifter för {category}",
+      "detailsDescription": "Utgifter i den här kategorin för den valda perioden.",
+      "detailsEmpty": "Det finns inga utgifter i den här kategorin."
+    },
+    "Recurring": {
+      "title": "Återkommande utgifter",
+      "description": "Uppskattad kostnad för gruppens aktiva återkommande utgifter.",
+      "estimatedMonthly": "Uppskattad månadskostnad",
+      "estimatedYearly": "{amount} per år",
+      "period": {
+        "DAILY": "{count, plural, one {# daglig utgift} other {# dagliga utgifter}}",
+        "WEEKLY": "{count, plural, one {# veckovis utgift} other {# veckovisa utgifter}}",
+        "MONTHLY": "{count, plural, one {# månatlig utgift} other {# månatliga utgifter}}",
+        "YEARLY": "{count, plural, one {# årlig utgift} other {# årliga utgifter}}"
+      }
+    },
+    "MonthlySpending": {
+      "title": "Månatliga utgifter",
+      "description": "Utgifter per månad och kategori för den valda perioden.",
+      "groupingLabel": "Kategorigruppering",
+      "chartTypeLabel": "Diagramtyp",
+      "stackedTitle": "Kategorier per månad",
+      "roundAmountsLabel": "Avrunda belopp",
+      "noData": "Inga utgiftsdata ännu.",
+      "ChartTypes": {
+        "bars": "Staplat liggande stapeldiagram",
+        "columns": "Staplat stående stapeldiagram"
+      },
+      "GroupingOptions": {
+        "categoryGroup": "Kategorier",
+        "category": "Detaljerat"
+      }
     }
   },
   "Activity": {
@@ -333,7 +461,9 @@
       "earlierThisYear": "Tidigare detta år",
       "lastYear": "Förra året",
       "older": "Äldre"
-    }
+    },
+    "groupDeletionScheduled": "Grupp schemalagd för borttagning av <strong>{participant}</strong>.",
+    "groupRestored": "Grupp återställd av <strong>{participant}</strong>."
   },
   "Information": {
     "title": "Information",
@@ -346,14 +476,24 @@
   "Share": {
     "title": "Dela",
     "description": "För att andra deltagare ska kunna se gruppen och lägga till utgifter, dela dess URL med dem.",
+    "copyLink": "Kopiera länk",
+    "shareLink": "Dela länk",
     "warning": "Varning!",
-    "warningHelp": "Alla med gruppens URL kommer att kunna se och redigera utgifter. Dela med försiktighet!"
+    "warningHelp": "Alla med gruppens URL kommer att kunna se och redigera utgifter. Dela med försiktighet!",
+    "qrCode": {
+      "title": "Dela via QR-kod",
+      "description": "Skanna den här QR-koden för att öppna gruppen på valfri enhet.",
+      "download": "Ladda ner QR-kod"
+    }
   },
   "SchemaErrors": {
     "min1": "Ange minst ett tecken.",
     "min2": "Ange minst två tecken.",
     "max5": "Ange högst fem tecken.",
     "max50": "Ange högst 50 tecken.",
+    "max200": "Ange högst 200 tecken.",
+    "max5000": "Ange högst 5 000 tecken.",
+    "max10000": "Ange högst 10 000 tecken.",
     "duplicateParticipantName": "En annan deltagare har redan detta namn.",
     "titleRequired": "Vänligen ange en titel.",
     "invalidNumber": "Felaktigt nummer.",
@@ -364,8 +504,8 @@
     "paidByRequired": "Du måste välja en deltagare.",
     "paidForMin1": "Kostnaden måste betalas för minst en deltagare.",
     "noZeroShares": "Alla delningar måste vara högre än 0.",
-    "amountSum": "Summan av beloppen måste vara lika med utgiftsbeloppet.",
-    "percentageSum": "Summan av procentsatserna måste vara lika med 100."
+    "amountSum": "Beloppen summerar till {sum}, vilket är {difference} {direction, select, over {mer} other {mindre}} än utgiftsbeloppet ({amount}).",
+    "percentageSum": "Procentsatserna summerar till {sum} %, vilket är {difference} % {direction, select, over {mer} other {mindre}} än 100 %."
   },
   "Categories": {
     "search": "Sök kategori...",
@@ -448,5 +588,10 @@
     "other": {
       "heading": "Andra valutor"
     }
+  },
+  "Pwa": {
+    "updateTitle": "Uppdatering tillgänglig",
+    "updateDescription": "En ny version av Spliit är tillgänglig.",
+    "reload": "Ladda om"
   }
 }
