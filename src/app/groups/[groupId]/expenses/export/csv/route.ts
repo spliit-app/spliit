@@ -131,7 +131,7 @@ export async function GET(
       date: formatDate(expense.expenseDate),
       title: escapeCsvFormula(expense.title),
       categoryName: escapeCsvFormula(expense.category?.name || ''),
-      currency: group.currencyCode ?? group.currency,
+      currency: group.currencyCode || group.currency,
       amount: formatAmountAsDecimal(expense.amount, currency),
       originalAmount: expense.originalAmount
         ? formatAmountAsDecimal(
