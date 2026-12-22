@@ -115,10 +115,10 @@ function ActiveUserForm({
         close()
       }}
     >
-      <RadioGroup defaultValue="none" onValueChange={setSelected}>
+      <RadioGroup defaultValue="None" onValueChange={setSelected}>
         <div className="flex flex-col gap-4 my-4">
           <div className="flex items-center space-x-2">
-            <RadioGroupItem value="none" id="none" />
+            <RadioGroupItem value="None" id="none" />
             <Label htmlFor="none" className="italic font-normal flex-1">
               {t('nobody')}
             </Label>
