@@ -64,6 +64,10 @@ model Expense {
   notes            String?
 
   recurrenceRule         RecurrenceRule?       @default(NONE)
+  // Repeat every N units of recurrenceRule, e.g. MONTHLY with 6 is half-yearly.
+  recurrenceInterval     Int                   @default(1)
+  // Last day a frame may fall on; null repeats forever.
+  recurrenceEndDate      DateTime?             @db.Date
   recurringExpenseLink   RecurringExpenseLink?
   recurringExpenseLinkId String?
 }
@@ -118,6 +122,10 @@ model ExpensePaidFor {
   expenseId     String
   participantId String
   shares        Int         @default(1)
+  // First and last day (inclusive) the participant shares a recurring cost;
+  // null is unbounded. Shares are prorated by active days per frame.
+  activeFrom    DateTime?   @db.Date
+  activeUntil   DateTime?   @db.Date
 
   @@id([expenseId, participantId])
 }

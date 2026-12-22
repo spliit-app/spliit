@@ -325,8 +325,18 @@ describe('getSpendingByParticipant', () => {
         amount: 1000,
         paidBy: { id: 'alice', name: 'Alice' },
         paidFor: [
-          { participant: { id: 'alice', name: 'Alice' }, shares: 1 },
-          { participant: { id: 'bob', name: 'Bob' }, shares: 1 },
+          {
+            participant: { id: 'alice', name: 'Alice' },
+            shares: 1,
+            activeFrom: null,
+            activeUntil: null,
+          },
+          {
+            participant: { id: 'bob', name: 'Bob' },
+            shares: 1,
+            activeFrom: null,
+            activeUntil: null,
+          },
         ],
       }),
     ]
@@ -375,6 +385,19 @@ describe('getRecurringSpending', () => {
       100 * 365.25 + 700 * (365.25 / 7) + 1500 * 12 + 12000,
     )
     expect(result.estimatedYearly).toBe(expectedYearly)
+  })
+
+  it('spreads an expense over its interval', () => {
+    const result = getRecurringSpending([
+      {
+        amount: 6000,
+        recurrenceRule: 'MONTHLY',
+        recurrenceInterval: 6,
+        isReimbursement: false,
+      },
+    ])
+    expect(result.estimatedMonthly).toBe(1000)
+    expect(result.estimatedYearly).toBe(12000)
   })
 
   it('returns an empty summary when there are no recurring expenses', () => {

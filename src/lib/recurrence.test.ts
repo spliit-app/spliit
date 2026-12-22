@@ -106,3 +106,29 @@ describe('nextRecurringDate edge cases', () => {
     )
   })
 })
+
+describe('nextRecurringDate with an interval', () => {
+  const day = (date: Date) => date.toISOString().slice(0, 10)
+
+  it('repeats every six months and keeps the anchor day', () => {
+    let date = new Date(Date.UTC(2025, 7, 31))
+    const dates = []
+    for (let i = 0; i < 3; i++) {
+      date = nextRecurringDate('MONTHLY', date, 31, 6)
+      dates.push(day(date))
+    }
+    expect(dates).toEqual(['2026-02-28', '2026-08-31', '2027-02-28'])
+  })
+
+  it('repeats every two weeks and every three days', () => {
+    const start = new Date(Date.UTC(2025, 0, 31))
+    expect(day(nextRecurringDate('WEEKLY', start, null, 2))).toBe('2025-02-14')
+    expect(day(nextRecurringDate('DAILY', start, null, 3))).toBe('2025-02-03')
+  })
+
+  it('repeats every two years from 29 February', () => {
+    const start = new Date(Date.UTC(2024, 1, 29))
+    expect(day(nextRecurringDate('YEARLY', start, 29, 2))).toBe('2026-02-28')
+    expect(day(nextRecurringDate('YEARLY', start, 29, 4))).toBe('2028-02-29')
+  })
+})

@@ -1,6 +1,11 @@
 import type { RecurrenceRule } from '@/generated/prisma/client'
 import { getGroupExpenses } from '@/lib/api'
-import { getExpenseShares, getParticipantShare, ShareInput } from '@/lib/shares'
+import {
+  getExpenseShares,
+  getParticipantShare,
+  getSharePeriod,
+  ShareInput,
+} from '@/lib/shares'
 
 /**
  * Filters expenses to those whose `expenseDate` falls within an inclusive
@@ -49,8 +54,15 @@ type Expense = NonNullable<Awaited<ReturnType<typeof getGroupExpenses>>>[number]
 
 type SplittableExpense = Pick<
   Expense,
-  'amount' | 'paidFor' | 'splitMode' | 'isReimbursement'
-> & { id?: string | null }
+  'amount' | 'splitMode' | 'isReimbursement'
+> & {
+  id?: string | null
+  paidFor: (Pick<Expense['paidFor'][number], 'participant' | 'shares'> &
+    Partial<Pick<Expense['paidFor'][number], 'activeFrom' | 'activeUntil'>>)[]
+  // Both given, shares are prorated over the recurring frame's period.
+  expenseDate?: Date
+  recurringExpenseLink?: Expense['recurringExpenseLink']
+}
 
 /**
  * Maps an expense into the shape {@link getExpenseShares} takes. The id decides
@@ -62,10 +74,20 @@ function toShareInput(expense: SplittableExpense): ShareInput {
     id: expense.id,
     amount: expense.amount,
     splitMode: expense.splitMode,
-    paidFor: expense.paidFor.map(({ participant, shares }) => ({
-      participantId: participant.id,
-      shares: Number(shares),
-    })),
+    paidFor: expense.paidFor.map(
+      ({ participant, shares, activeFrom, activeUntil }) => ({
+        participantId: participant.id,
+        shares: Number(shares),
+        activeFrom,
+        activeUntil,
+      }),
+    ),
+    period: expense.expenseDate
+      ? getSharePeriod({
+          expenseDate: expense.expenseDate,
+          recurringExpenseLink: expense.recurringExpenseLink,
+        })
+      : null,
   }
 }
 
@@ -368,6 +390,7 @@ export function getRecurringSpending(
   expenses: {
     amount: number
     recurrenceRule: RecurrenceRule | null
+    recurrenceInterval?: number
     isReimbursement: boolean
   }[],
 ): RecurringSpending {
@@ -380,21 +403,30 @@ export function getRecurringSpending(
       period,
       count: matching.length,
       total: matching.reduce((sum, expense) => sum + expense.amount, 0),
+      // What the period's expenses cost per single period, so that e.g. every
+      // 6 months counts as 1/6 per month.
+      perPeriodTotal: matching.reduce(
+        (sum, expense) =>
+          sum + expense.amount / (expense.recurrenceInterval ?? 1),
+        0,
+      ),
     }
   })
 
   const estimate = (factor: 'perMonth' | 'perYear') =>
     Math.round(
       byPeriod.reduce(
-        (sum, { period, total }) =>
-          sum + total * PERIOD_FACTORS[period][factor],
+        (sum, { period, perPeriodTotal }) =>
+          sum + perPeriodTotal * PERIOD_FACTORS[period][factor],
         0,
       ),
     )
 
   return {
     count: byPeriod.reduce((sum, { count }) => sum + count, 0),
-    byPeriod: byPeriod.filter(({ count }) => count > 0),
+    byPeriod: byPeriod
+      .filter(({ count }) => count > 0)
+      .map(({ perPeriodTotal, ...stats }) => stats),
     estimatedMonthly: estimate('perMonth'),
     estimatedYearly: estimate('perYear'),
   }

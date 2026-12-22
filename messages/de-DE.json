@@ -232,7 +232,14 @@
         "daily": "Täglich",
         "weekly": "Wöchentlich",
         "monthly": "Monatlich",
-        "yearly": "Jährlich"
+        "yearly": "Jährlich",
+        "intervalLabel": "Wiederholen alle",
+        "intervalDescription": "Anzahl der Zeiträume zwischen zwei Wiederholungen, z. B. 6 mit Monatlich ist halbjährlich.",
+        "endDateLabel": "Endet am",
+        "endDateDescription": "Optional. Nach diesem Datum wird keine Wiederholung mehr angelegt.",
+        "activeFrom": "Aktiv ab",
+        "activeUntil": "bis",
+        "activeDescription": "Optional pro Teilnehmer: Anteile werden nach aktiven Tagen im Abrechnungszeitraum aufgeteilt."
       },
       "paidFor": {
         "title": "Gezahlt für",
@@ -484,6 +491,8 @@
     }
   },
   "SchemaErrors": {
+    "activeUntilBeforeFrom": "Der letzte aktive Tag darf nicht vor dem ersten liegen.",
+    "recurrenceEndBeforeStart": "Das Enddatum darf nicht vor dem Datum der Ausgabe liegen.",
     "min1": "Gib mindestens ein Zeichen ein.",
     "min2": "Gib mindestens zwei Zeichen ein.",
     "max5": "Gib maximal fünf Zeichen ein.",

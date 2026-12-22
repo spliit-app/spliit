@@ -1,6 +1,6 @@
 import { Participant } from '@/generated/prisma/browser'
 import { getGroupExpenses } from '@/lib/api'
-import { getExpenseShares } from '@/lib/shares'
+import { getExpenseShares, getSharePeriod } from '@/lib/shares'
 
 export type Balances = Record<
   Participant['id'],
@@ -28,10 +28,15 @@ export function getBalances(
       id: expense.id,
       amount: expense.amount,
       splitMode: expense.splitMode,
-      paidFor: expense.paidFor.map(({ participant, shares }) => ({
-        participantId: participant.id,
-        shares,
-      })),
+      paidFor: expense.paidFor.map(
+        ({ participant, shares, activeFrom, activeUntil }) => ({
+          participantId: participant.id,
+          shares,
+          activeFrom,
+          activeUntil,
+        }),
+      ),
+      period: getSharePeriod(expense),
     })
 
     dividedAmounts.forEach((dividedAmount, participantId) => {

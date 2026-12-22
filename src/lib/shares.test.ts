@@ -289,3 +289,89 @@ describe('distributeAmount', () => {
     expect(distributeAmount(100, 0)).toEqual([])
   })
 })
+
+describe('getExpenseShares, prorated by active days', () => {
+  const d = (iso: string) => new Date(`${iso}T00:00:00Z`)
+  // A 30-day billing period: 1 to 30 April, the next frame on 1 May.
+  const april = { start: d('2026-04-01'), end: d('2026-05-01') }
+  const subscription = (
+    paidFor: ShareInput['paidFor'],
+    splitMode: SplitMode = 'EVENLY',
+  ): ShareInput => ({
+    id: 'x',
+    amount: 3000,
+    splitMode,
+    paidFor,
+    period: april,
+  })
+
+  it('charges a participant who left mid-period only for their days', () => {
+    const shares = getExpenseShares(
+      subscription([
+        { participantId: 'a', shares: 1 },
+        // Active 1 to 10 April: 10 of 30 days, so a third of a full share.
+        { participantId: 'b', shares: 1, activeUntil: d('2026-04-10') },
+      ]),
+    )
+    expect(shares.get('a')).toBe(2250)
+    expect(shares.get('b')).toBe(750)
+  })
+
+  it('charges a participant who joined mid-period only for their days', () => {
+    const shares = getExpenseShares(
+      subscription([
+        { participantId: 'a', shares: 1 },
+        // Active 21 to 30 April: 10 days.
+        { participantId: 'b', shares: 1, activeFrom: d('2026-04-21') },
+      ]),
+    )
+    expect(shares.get('b')).toBe(750)
+  })
+
+  it('weights shares by active days', () => {
+    const shares = getExpenseShares(
+      subscription(
+        [
+          { participantId: 'a', shares: 200 },
+          { participantId: 'b', shares: 100, activeUntil: d('2026-04-15') },
+        ],
+        'BY_SHARES',
+      ),
+    )
+    // a: 2 × 30 = 60 day-shares, b: 1 × 15 = 15, so b pays 15/75.
+    expect(shares.get('b')).toBe(600)
+    expect(shares.get('a')).toBe(2400)
+  })
+
+  it('charges nothing to a participant outside the period', () => {
+    const shares = getExpenseShares(
+      subscription([
+        { participantId: 'a', shares: 1 },
+        { participantId: 'b', shares: 1, activeUntil: d('2026-03-31') },
+      ]),
+    )
+    expect(shares.get('a')).toBe(3000)
+    expect(shares.get('b')).toBe(0)
+  })
+
+  it('falls back to the plain split when nobody is active', () => {
+    const shares = getExpenseShares(
+      subscription([
+        { participantId: 'a', shares: 1, activeFrom: d('2026-06-01') },
+        { participantId: 'b', shares: 1, activeFrom: d('2026-06-01') },
+      ]),
+    )
+    expect(shares.get('a')! + shares.get('b')!).toBe(3000)
+  })
+
+  it('ignores active dates without a period', () => {
+    const shares = getExpenseShares({
+      ...subscription([
+        { participantId: 'a', shares: 1 },
+        { participantId: 'b', shares: 1, activeUntil: d('2026-04-10') },
+      ]),
+      period: null,
+    })
+    expect(shares.get('b')).toBe(1500)
+  })
+})
