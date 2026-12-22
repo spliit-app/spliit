@@ -248,6 +248,8 @@ export function ExpenseForm({
           documents: expense.documents,
           notes: expense.notes ?? '',
           recurrenceRule: expense.recurrenceRule ?? undefined,
+          recurrenceInterval: expense.recurrenceInterval,
+          recurrenceEndDate: expense.recurrenceEndDate ?? undefined,
         }
       : isRepayment
         ? {
@@ -278,6 +280,7 @@ export function ExpenseForm({
             documents: [],
             notes: '',
             recurrenceRule: RecurrenceRule.NONE,
+            recurrenceInterval: 1,
           }
         : {
             title: searchParams.get('title') ?? '',
@@ -309,6 +312,7 @@ export function ExpenseForm({
               : [],
             notes: '',
             recurrenceRule: RecurrenceRule.NONE,
+            recurrenceInterval: 1,
           },
   })
   const [isCategoryLoading, setCategoryLoading] = useState(false)
@@ -1039,6 +1043,72 @@ export function ExpenseForm({
                 </FormItem>
               )}
             />
+            {form.watch('recurrenceRule') !== RecurrenceRule.NONE && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="recurrenceInterval"
+                  render={({ field }) => (
+                    <FormItem className="sm:order-6">
+                      <FormLabel>
+                        {t(`${sExpense}.recurrenceRule.intervalLabel`)}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          className="text-base"
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={365}
+                          step={1}
+                          {...field}
+                          value={String(field.value ?? '')}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(`${sExpense}.recurrenceRule.intervalDescription`)}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="recurrenceEndDate"
+                  render={({ field }) => (
+                    <FormItem className="sm:order-6">
+                      <FormLabel>
+                        {t(`${sExpense}.recurrenceRule.endDateLabel`)}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          className="date-base"
+                          type="date"
+                          defaultValue={
+                            field.value
+                              ? (field.value as Date)
+                                  .toISOString()
+                                  .substring(0, 10)
+                              : ''
+                          }
+                          onChange={(event) =>
+                            field.onChange(
+                              event.target.value
+                                ? new Date(event.target.value)
+                                : undefined,
+                            )
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(`${sExpense}.recurrenceRule.endDateDescription`)}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
           </CardContent>
         </Card>
 

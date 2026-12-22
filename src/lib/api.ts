@@ -64,6 +64,7 @@ export async function createExpense(
   const recurringExpenseLinkPayload = createPayloadForNewRecurringExpenseLink(
     expenseFormValues.recurrenceRule as RecurrenceRule,
     expenseFormValues.expenseDate,
+    expenseFormValues.recurrenceInterval,
     groupId,
   )
 
@@ -81,6 +82,8 @@ export async function createExpense(
       paidById: expenseFormValues.paidBy,
       splitMode: expenseFormValues.splitMode,
       recurrenceRule: expenseFormValues.recurrenceRule,
+      recurrenceInterval: expenseFormValues.recurrenceInterval,
+      recurrenceEndDate: expenseFormValues.recurrenceEndDate ?? null,
       recurringExpenseLink: {
         ...(isCreateRecurrence
           ? {
@@ -251,6 +254,8 @@ export async function updateExpense(
     existingExpense.recurringExpenseLink?.nextExpenseCreatedAt === null &&
     expenseFormValues.recurrenceRule !== RecurrenceRule.NONE &&
     (existingExpense.recurrenceRule !== expenseFormValues.recurrenceRule ||
+      existingExpense.recurrenceInterval !==
+        expenseFormValues.recurrenceInterval ||
       expenseDateChanged)
   const isCreateRecurrenceExpenseLink =
     existingExpense.recurrenceRule === RecurrenceRule.NONE &&
@@ -261,6 +266,7 @@ export async function updateExpense(
   const newRecurringExpenseLink = createPayloadForNewRecurringExpenseLink(
     expenseFormValues.recurrenceRule as RecurrenceRule,
     expenseFormValues.expenseDate,
+    expenseFormValues.recurrenceInterval,
     groupId,
   )
 
@@ -271,6 +277,7 @@ export async function updateExpense(
     expenseFormValues.recurrenceRule,
     expenseFormValues.expenseDate,
     updatedAnchorDay,
+    expenseFormValues.recurrenceInterval,
   )
 
   return prisma.expense.update({
@@ -286,6 +293,8 @@ export async function updateExpense(
       paidById: expenseFormValues.paidBy,
       splitMode: expenseFormValues.splitMode,
       recurrenceRule: expenseFormValues.recurrenceRule,
+      recurrenceInterval: expenseFormValues.recurrenceInterval,
+      recurrenceEndDate: expenseFormValues.recurrenceEndDate ?? null,
       paidFor: {
         create: expenseFormValues.paidFor
           .filter(
@@ -474,6 +483,7 @@ export async function getActiveRecurringExpenses(groupId: string) {
       amount: true,
       category: true,
       recurrenceRule: true,
+      recurrenceInterval: true,
       isReimbursement: true,
     },
     where: {
@@ -481,6 +491,15 @@ export async function getActiveRecurringExpenses(groupId: string) {
       isReimbursement: false,
       recurrenceRule: { not: RecurrenceRule.NONE },
       recurringExpenseLink: { is: { nextExpenseCreatedAt: null } },
+      // Ended series are no longer active subscriptions.
+      OR: [
+        { recurrenceEndDate: null },
+        {
+          recurrenceEndDate: {
+            gte: new Date(new Date().toISOString().slice(0, 10)),
+          },
+        },
+      ],
     },
     orderBy: { amount: 'desc' },
   })
@@ -593,6 +612,9 @@ async function createRecurringExpenses() {
 
       if (recurrenceRule === null || recurrenceRule === RecurrenceRule.NONE)
         break
+      // The link stays open, so extending the end date later resumes the series.
+      const endDate = currentExpenseRecord.recurrenceEndDate
+      if (endDate !== null && newExpenseDate > endDate) break
 
       const newExpenseId = randomId()
       const newRecurringExpenseLinkId = randomId()
@@ -601,6 +623,7 @@ async function createRecurringExpenses() {
         recurrenceRule,
         newExpenseDate,
         anchorDay,
+        currentExpenseRecord.recurrenceInterval,
       )
 
       const {
@@ -697,6 +720,7 @@ async function createRecurringExpenses() {
 function createPayloadForNewRecurringExpenseLink(
   recurrenceRule: RecurrenceRule,
   priorDateToNextRecurrence: Date,
+  interval: number,
   groupId: String,
 ): RecurringExpenseLink {
   const anchorDay = usesAnchorDay(recurrenceRule)
@@ -706,6 +730,7 @@ function createPayloadForNewRecurringExpenseLink(
     recurrenceRule,
     priorDateToNextRecurrence,
     anchorDay,
+    interval,
   )
 
   const recurringExpenseLinkId = randomId()

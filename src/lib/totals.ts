@@ -368,6 +368,7 @@ export function getRecurringSpending(
   expenses: {
     amount: number
     recurrenceRule: RecurrenceRule | null
+    recurrenceInterval?: number
     isReimbursement: boolean
   }[],
 ): RecurringSpending {
@@ -380,21 +381,30 @@ export function getRecurringSpending(
       period,
       count: matching.length,
       total: matching.reduce((sum, expense) => sum + expense.amount, 0),
+      // What the period's expenses cost per single period, so that e.g. every
+      // 6 months counts as 1/6 per month.
+      perPeriodTotal: matching.reduce(
+        (sum, expense) =>
+          sum + expense.amount / (expense.recurrenceInterval ?? 1),
+        0,
+      ),
     }
   })
 
   const estimate = (factor: 'perMonth' | 'perYear') =>
     Math.round(
       byPeriod.reduce(
-        (sum, { period, total }) =>
-          sum + total * PERIOD_FACTORS[period][factor],
+        (sum, { period, perPeriodTotal }) =>
+          sum + perPeriodTotal * PERIOD_FACTORS[period][factor],
         0,
       ),
     )
 
   return {
     count: byPeriod.reduce((sum, { count }) => sum + count, 0),
-    byPeriod: byPeriod.filter(({ count }) => count > 0),
+    byPeriod: byPeriod
+      .filter(({ count }) => count > 0)
+      .map(({ perPeriodTotal, ...stats }) => stats),
     estimatedMonthly: estimate('perMonth'),
     estimatedYearly: estimate('perYear'),
   }

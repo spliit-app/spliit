@@ -377,6 +377,19 @@ describe('getRecurringSpending', () => {
     expect(result.estimatedYearly).toBe(expectedYearly)
   })
 
+  it('spreads an expense over its interval', () => {
+    const result = getRecurringSpending([
+      {
+        amount: 6000,
+        recurrenceRule: 'MONTHLY',
+        recurrenceInterval: 6,
+        isReimbursement: false,
+      },
+    ])
+    expect(result.estimatedMonthly).toBe(1000)
+    expect(result.estimatedYearly).toBe(12000)
+  })
+
   it('returns an empty summary when there are no recurring expenses', () => {
     const result = getRecurringSpending([
       { amount: 1000, recurrenceRule: 'NONE', isReimbursement: false },

@@ -113,6 +113,10 @@ export async function addExpense(
     category?: string
     /** Visible label: 'None' | 'Daily' | 'Weekly' | 'Monthly'. Defaults to None. */
     recurrence?: Recurrence
+    /** Repeat every N periods. Needs `recurrence`. */
+    recurrenceInterval?: string
+    /** YYYY-MM-DD. Needs `recurrence`. */
+    recurrenceEndDate?: string
     notes?: string
   },
 ): Promise<void> {
@@ -149,6 +153,20 @@ export async function addExpense(
       page,
       fieldByLabel(page, 'Expense Recurrence').getByRole('combobox'),
       expense.recurrence,
+    )
+  }
+
+  if (expense.recurrenceInterval) {
+    await fillStable(
+      page.locator('input[name="recurrenceInterval"]'),
+      expense.recurrenceInterval,
+    )
+  }
+
+  if (expense.recurrenceEndDate) {
+    await fillStable(
+      fieldByLabel(page, 'Ends on').locator('input'),
+      expense.recurrenceEndDate,
     )
   }
 

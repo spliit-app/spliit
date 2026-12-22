@@ -60,3 +60,37 @@ describe('expenseFormSchema, split by amount', () => {
     ])
   })
 })
+
+describe('expenseFormSchema, recurrence', () => {
+  const monthly = (extra: object) => ({
+    ...byAmountExpense('10', ['10']),
+    recurrenceRule: 'MONTHLY',
+    ...extra,
+  })
+
+  it('defaults to every 1 unit without an end date', () => {
+    const result = expenseFormSchema.parse(monthly({ recurrenceEndDate: '' }))
+    expect(result.recurrenceInterval).toBe(1)
+    expect(result.recurrenceEndDate).toBeUndefined()
+  })
+
+  it('accepts an interval typed in the form', () => {
+    expect(
+      expenseFormSchema.parse(monthly({ recurrenceInterval: '6' }))
+        .recurrenceInterval,
+    ).toBe(6)
+  })
+
+  it('rejects an interval below 1', () => {
+    expect(issueMessages(monthly({ recurrenceInterval: 0 }))).not.toEqual([])
+  })
+
+  it('rejects an end date before the expense date', () => {
+    expect(issueMessages(monthly({ recurrenceEndDate: '2026-08-31' }))).toEqual(
+      ['recurrenceEndBeforeStart'],
+    )
+    expect(issueMessages(monthly({ recurrenceEndDate: '2026-09-01' }))).toEqual(
+      [],
+    )
+  })
+})
