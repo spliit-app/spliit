@@ -113,15 +113,18 @@ export function GroupForm({
 
   const updateActiveUser = () => {
     if (!activeUser) return
+    // The rest of the app looks for 'None', not for the translated label.
+    const storedName =
+      activeUser === t('Settings.ActiveUserField.none') ? 'None' : activeUser
     if (group?.id) {
       const participant = group.participants.find((p) => p.name === activeUser)
       if (participant?.id) {
         localStorage.setItem(`${group.id}-activeUser`, participant.id)
       } else {
-        localStorage.setItem(`${group.id}-activeUser`, activeUser)
+        localStorage.setItem(`${group.id}-activeUser`, storedName)
       }
     } else {
-      localStorage.setItem('newGroup-activeUser', activeUser)
+      localStorage.setItem('newGroup-activeUser', storedName)
     }
   }
 

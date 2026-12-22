@@ -102,3 +102,59 @@ test('lets you decline to pick anyone', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('dialog')).toBeHidden()
 })
+
+test('lets you go back to nobody after picking someone', async ({ page }) => {
+  const groupId = await createGroup(page, {
+    name: `E2E ActiveUserBackToNobody ${uniqueSuffix()}`,
+    participants: ['Alice', 'Bob'],
+  })
+
+  await addExpense(page, groupId, {
+    title: 'Taxi',
+    amount: '20',
+    paidBy: 'Alice',
+  })
+
+  await forgetActiveUser(page)
+  await page.goto(`/groups/${groupId}/expenses`)
+
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Bob', { exact: true }).click()
+  await dialog.getByText(/don.t want to select anyone/).click()
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await expect(dialog).toBeHidden()
+
+  await page.reload()
+  await expect(expenseCard(page, 'Taxi')).toBeVisible()
+  await expect(expenseCard(page, 'Taxi')).not.toContainText('not involved')
+})
+
+test('keeps nobody selected when saving the settings in another language', async ({
+  page,
+  baseURL,
+}) => {
+  const groupId = await createGroup(page, {
+    name: `E2E ActiveUserTranslated ${uniqueSuffix()}`,
+    participants: ['Alice', 'Bob'],
+  })
+
+  await addExpense(page, groupId, {
+    title: 'Taxi',
+    amount: '20',
+    paidBy: 'Alice',
+  })
+
+  const setLocale = (value: string) =>
+    page.context().addCookies([{ name: 'NEXT_LOCALE', value, url: baseURL! }])
+
+  await setLocale('fr-FR')
+  await page.goto(`/groups/${groupId}/edit`)
+  const saved = page.waitForResponse(/groups\.update/)
+  await page.getByRole('button', { name: 'Sauvegarder' }).click()
+  await saved
+
+  await setLocale('en-US')
+  await page.goto(`/groups/${groupId}/expenses`)
+  await expect(expenseCard(page, 'Taxi')).toBeVisible()
+  await expect(expenseCard(page, 'Taxi')).not.toContainText('not involved')
+})
