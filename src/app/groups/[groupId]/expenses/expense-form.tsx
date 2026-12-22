@@ -45,6 +45,7 @@ import {
 import { RuntimeFeatureFlags } from '@/lib/featureFlags'
 import { useActiveUser, useCurrencyRate } from '@/lib/hooks'
 import { randomId } from '@/lib/random'
+import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import {
   EXPENSE_NOTES_MAX,
   ExpenseFormInput,
@@ -235,13 +236,17 @@ export function ExpenseForm({
           conversionRate: expense.conversionRate?.toNumber(),
           category: expense.categoryId,
           paidBy: expense.paidById,
-          paidFor: expense.paidFor.map(({ participantId, shares }) => ({
-            participant: participantId,
-            shares:
-              expense.splitMode === 'BY_AMOUNT'
-                ? amountAsDecimal(shares, groupCurrency)
-                : (shares / 100).toString(), // Convert to string to ensure consistent handling
-          })),
+          paidFor: expense.paidFor.map(
+            ({ participantId, shares, activeFrom, activeUntil }) => ({
+              participant: participantId,
+              activeFrom: activeFrom ?? undefined,
+              activeUntil: activeUntil ?? undefined,
+              shares:
+                expense.splitMode === 'BY_AMOUNT'
+                  ? amountAsDecimal(shares, groupCurrency)
+                  : (shares / 100).toString(), // Convert to string to ensure consistent handling
+            }),
+          ),
           splitMode: expense.splitMode,
           saveDefaultSplittingOptions: false,
           isReimbursement: expense.isReimbursement,
@@ -329,12 +334,12 @@ export function ExpenseForm({
 
     // Store monetary amounts in minor units (cents)
     values.amount = amountAsMinorUnits(values.amount, groupCurrency)
-    values.paidFor = values.paidFor.map(({ participant, shares }) => ({
-      participant,
+    values.paidFor = values.paidFor.map(({ originalAmount, ...paidFor }) => ({
+      ...paidFor,
       shares:
         values.splitMode === 'BY_AMOUNT'
-          ? amountAsMinorUnits(shares, groupCurrency)
-          : shares,
+          ? amountAsMinorUnits(paidFor.shares, groupCurrency)
+          : paidFor.shares,
     }))
 
     // Currency should be blank if same as group currency, or if no conversion took place
@@ -379,6 +384,23 @@ export function ExpenseForm({
     })
 
   const sExpense = isIncome ? 'Income' : 'Expense'
+  const recurrenceRule = form.watch('recurrenceRule') ?? RecurrenceRule.NONE
+  const isRecurring = recurrenceRule !== RecurrenceRule.NONE
+  // The billing period the share preview prorates over, as the saved frame will.
+  const previewExpenseDate = form.watch('expenseDate') as Date
+  const previewRecurringLink =
+    isRecurring && !isNaN(previewExpenseDate?.getTime())
+      ? {
+          nextExpenseDate: nextRecurringDate(
+            recurrenceRule,
+            previewExpenseDate,
+            usesAnchorDay(recurrenceRule)
+              ? previewExpenseDate.getUTCDate()
+              : null,
+            Number(form.watch('recurrenceInterval')) || 1,
+          ),
+        }
+      : null
 
   const originalCurrency = getCurrency(
     form.getValues('originalCurrency'),
@@ -1043,7 +1065,7 @@ export function ExpenseForm({
                 </FormItem>
               )}
             />
-            {form.watch('recurrenceRule') !== RecurrenceRule.NONE && (
+            {isRecurring && (
               <>
                 <FormField
                   control={form.control}
@@ -1084,13 +1106,7 @@ export function ExpenseForm({
                         <Input
                           className="date-base"
                           type="date"
-                          defaultValue={
-                            field.value
-                              ? (field.value as Date)
-                                  .toISOString()
-                                  .substring(0, 10)
-                              : ''
-                          }
+                          defaultValue={formatOptionalDate(field.value)}
                           onChange={(event) =>
                             field.onChange(
                               event.target.value
@@ -1126,12 +1142,13 @@ export function ExpenseForm({
                     paidFor.length === group.participants.length
                   const newPaidFor = allSelected
                     ? []
-                    : group.participants.map((p) => ({
-                        participant: p.id,
-                        shares:
-                          paidFor.find((pfor) => pfor.participant === p.id)
-                            ?.shares ?? '1', // Use string to ensure consistent schema handling
-                      }))
+                    : group.participants.map(
+                        (p) =>
+                          paidFor.find((pfor) => pfor.participant === p.id) ?? {
+                            participant: p.id,
+                            shares: '1', // Use string to ensure consistent schema handling
+                          },
+                      )
                   form.setValue('paidFor', newPaidFor, {
                     shouldDirty: true,
                     shouldTouch: true,
@@ -1150,6 +1167,9 @@ export function ExpenseForm({
             </CardTitle>
             <CardDescription>
               {t(`${sExpense}.paidFor.description`)}
+              {isRecurring && (
+                <> {t(`${sExpense}.recurrenceRule.activeDescription`)}</>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -1245,8 +1265,20 @@ export function ExpenseForm({
                                             Number(form.watch('amount')),
                                             groupCurrency,
                                           ), // Convert to cents
+                                          expenseDate: previewExpenseDate,
+                                          recurringExpenseLink:
+                                            previewRecurringLink,
                                           paidFor: field.value.map(
-                                            ({ participant, shares }) => ({
+                                            ({
+                                              participant,
+                                              shares,
+                                              activeFrom,
+                                              activeUntil,
+                                            }) => ({
+                                              activeFrom: activeFrom as
+                                                Date | undefined,
+                                              activeUntil: activeUntil as
+                                                Date | undefined,
                                               participant: {
                                                 id: participant,
                                                 name: '',
@@ -1345,7 +1377,7 @@ export function ExpenseForm({
                                                 field.value.map((p) =>
                                                   p.participant === id
                                                     ? {
-                                                        participant: id,
+                                                        ...p,
                                                         originalAmount: value,
                                                         shares:
                                                           enforceCurrencyPattern(
@@ -1401,7 +1433,11 @@ export function ExpenseForm({
                                             field.onChange(
                                               field.value.map((p) =>
                                                 p.participant === id
-                                                  ? { participant: id, shares }
+                                                  ? {
+                                                      ...p,
+                                                      originalAmount: undefined,
+                                                      shares,
+                                                    }
                                                   : p,
                                               ),
                                             )
@@ -1431,6 +1467,40 @@ export function ExpenseForm({
                                 </FormFieldScope>
                               )}
                             </div>
+                            {isSelected && isRecurring && (
+                              <div className="basis-full flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                                {(['activeFrom', 'activeUntil'] as const).map(
+                                  (key) => (
+                                    <label
+                                      key={key}
+                                      className="flex items-center gap-2"
+                                    >
+                                      {t(`${sExpense}.recurrenceRule.${key}`)}
+                                      <Input
+                                        className="date-base w-auto h-8"
+                                        type="date"
+                                        value={formatOptionalDate(row?.[key])}
+                                        onChange={(event) => {
+                                          const value = event.target.value
+                                          field.onChange(
+                                            field.value.map((p) =>
+                                              p.participant === id
+                                                ? {
+                                                    ...p,
+                                                    [key]: value
+                                                      ? new Date(value)
+                                                      : undefined,
+                                                  }
+                                                : p,
+                                            ),
+                                          )
+                                        }}
+                                      />
+                                    </label>
+                                  ),
+                                )}
+                              </div>
+                            )}
                           </div>
                         )
                       }}
@@ -1589,6 +1659,13 @@ export function ExpenseForm({
 function formatDate(date?: Date) {
   if (!date || isNaN(date as any)) date = getTodayForDateInput()
   return date.toISOString().substring(0, 10)
+}
+
+/** An optional date as a date input value; empty for no date. */
+function formatOptionalDate(date: unknown) {
+  return date instanceof Date && !isNaN(date.getTime())
+    ? date.toISOString().substring(0, 10)
+    : ''
 }
 
 function getTodayForDateInput() {

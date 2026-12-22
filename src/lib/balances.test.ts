@@ -39,6 +39,23 @@ describe('getBalances', () => {
     expect(balances.alice.total).toBe(0)
     expect(balances.bob.total).toBe(0)
   })
+
+  it('prorates a recurring frame by the days each participant was active', () => {
+    // April is 30 days; Bob left after 10 of them.
+    const subscription = {
+      ...expense('alice', 3000, ['alice', 'bob']),
+      expenseDate: new Date('2026-04-01T00:00:00Z'),
+      recurringExpenseLink: {
+        nextExpenseDate: new Date('2026-05-01T00:00:00Z'),
+      },
+    } as Expense
+    subscription.paidFor[1].activeUntil = new Date('2026-04-10T00:00:00Z')
+
+    const balances = getBalances([subscription])
+
+    expect(balances.alice.paidFor).toBe(2250)
+    expect(balances.bob.paidFor).toBe(750)
+  })
 })
 
 describe('settling up', () => {

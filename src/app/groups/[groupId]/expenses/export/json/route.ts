@@ -27,7 +27,14 @@ export async function GET(
           originalCurrency: true,
           conversionRate: true,
           paidById: true,
-          paidFor: { select: { participantId: true, shares: true } },
+          paidFor: {
+            select: {
+              participantId: true,
+              shares: true,
+              activeFrom: true,
+              activeUntil: true,
+            },
+          },
           isReimbursement: true,
           splitMode: true,
           recurrenceRule: true,

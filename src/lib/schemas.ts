@@ -50,6 +50,12 @@ const inputCoercedToNumber = z.union([
   }),
 ])
 
+// An emptied date input arrives as '', which means "no bound".
+const optionalDate = z.preprocess(
+  (value) => (value === '' || value === null ? undefined : value),
+  z.coerce.date().optional(),
+)
+
 export const expenseFormSchema = z
   .object({
     expenseDate: z.coerce.date(),
@@ -119,11 +125,21 @@ export const expenseFormSchema = z
               return value
             }),
           ]),
+          activeFrom: optionalDate,
+          activeUntil: optionalDate,
         }),
       )
       .min(1, 'paidForMin1')
       .max(100)
       .superRefine((paidFor, ctx) => {
+        for (const { activeFrom, activeUntil } of paidFor) {
+          if (activeFrom && activeUntil && activeUntil < activeFrom) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'activeUntilBeforeFrom',
+            })
+          }
+        }
         for (const { shares } of paidFor) {
           const shareNumber = Number(shares)
           if (shareNumber <= 0) {
@@ -151,11 +167,7 @@ export const expenseFormSchema = z
     notes: z.string().max(EXPENSE_NOTES_MAX, 'max5000').optional(),
     recurrenceRule: z.enum(RecurrenceRule).default('NONE'),
     recurrenceInterval: z.coerce.number().int().min(1).max(365).default(1),
-    // An emptied date input arrives as '', which means "no end".
-    recurrenceEndDate: z.preprocess(
-      (value) => (value === '' || value === null ? undefined : value),
-      z.coerce.date().optional(),
-    ),
+    recurrenceEndDate: optionalDate,
   })
   .superRefine((expense, ctx) => {
     if (

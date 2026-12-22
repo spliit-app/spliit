@@ -94,3 +94,24 @@ describe('expenseFormSchema, recurrence', () => {
     )
   })
 })
+
+describe('expenseFormSchema, active period of a participant', () => {
+  const withActive = (activeFrom: string, activeUntil: string) => ({
+    ...byAmountExpense('10', ['10']),
+    recurrenceRule: 'MONTHLY',
+    paidFor: [{ participant: 'p0', shares: '10', activeFrom, activeUntil }],
+  })
+
+  it('treats empty dates as unbounded', () => {
+    const [paidFor] = expenseFormSchema.parse(withActive('', '')).paidFor
+    expect(paidFor.activeFrom).toBeUndefined()
+    expect(paidFor.activeUntil).toBeUndefined()
+  })
+
+  it('rejects a last day before the first day', () => {
+    expect(issueMessages(withActive('2026-09-10', '2026-09-09'))).toEqual([
+      'activeUntilBeforeFrom',
+    ])
+    expect(issueMessages(withActive('2026-09-10', '2026-09-10'))).toEqual([])
+  })
+})

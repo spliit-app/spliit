@@ -117,6 +117,8 @@ export async function addExpense(
     recurrenceInterval?: string
     /** YYYY-MM-DD. Needs `recurrence`. */
     recurrenceEndDate?: string
+    /** Participant name -> last active day, YYYY-MM-DD. Needs `recurrence`. */
+    activeUntil?: Record<string, string>
     notes?: string
   },
 ): Promise<void> {
@@ -167,6 +169,16 @@ export async function addExpense(
     await fillStable(
       fieldByLabel(page, 'Ends on').locator('input'),
       expense.recurrenceEndDate,
+    )
+  }
+
+  for (const [participant, date] of Object.entries(expense.activeUntil ?? {})) {
+    await fillStable(
+      page
+        .locator('[data-id]')
+        .filter({ hasText: participant })
+        .getByLabel('until'),
+      date,
     )
   }
 

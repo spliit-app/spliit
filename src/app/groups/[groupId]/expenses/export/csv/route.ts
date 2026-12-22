@@ -1,6 +1,6 @@
 import { getCurrency } from '@/lib/currency'
 import { prisma } from '@/lib/prisma'
-import { getExpenseShares } from '@/lib/shares'
+import { getExpenseShares, getSharePeriod } from '@/lib/shares'
 import {
   dateOnlyToLocalDate,
   formatAmountAsDecimal,
@@ -66,9 +66,17 @@ export async function GET(
           originalCurrency: true,
           conversionRate: true,
           paidById: true,
-          paidFor: { select: { participantId: true, shares: true } },
+          paidFor: {
+            select: {
+              participantId: true,
+              shares: true,
+              activeFrom: true,
+              activeUntil: true,
+            },
+          },
           isReimbursement: true,
           splitMode: true,
+          recurringExpenseLink: { select: { nextExpenseDate: true } },
         },
       },
       participants: { select: { id: true, name: true } },
@@ -125,7 +133,10 @@ export async function GET(
   const currency = getCurrencyFromGroup(group)
 
   const expenses = group.expenses.map((expense) => {
-    const shares = getExpenseShares(expense)
+    const shares = getExpenseShares({
+      ...expense,
+      period: getSharePeriod(expense),
+    })
 
     return {
       date: formatDate(expense.expenseDate),

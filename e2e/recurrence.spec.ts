@@ -2,9 +2,11 @@ import {
   addExpense,
   createGroup,
   daysAgo,
+  expectBalance,
   expenseCard,
   EXPENSES_URL,
   openExpense,
+  openTab,
   uniqueSuffix,
 } from './app'
 import { expect, test } from './fixtures'
@@ -93,4 +95,32 @@ test('repeats every N periods and stops at the end date', async ({ page }) => {
   })
   await page.reload()
   await expect(expenseCard(page, 'Gym')).toHaveCount(2)
+})
+
+test('prorates a participant who leaves mid-period', async ({ page }) => {
+  const groupId = await createGroup(page, {
+    name: `E2E Prorate ${uniqueSuffix()}`,
+    participants: PARTICIPANTS,
+  })
+
+  // A 10-day billing period from today; Bob is active for its first 5 days,
+  // so he owes 5 of 15 day-shares of 30.
+  await addExpense(page, groupId, {
+    title: 'Streaming',
+    amount: '30',
+    paidBy: 'Alice',
+    recurrence: 'Daily',
+    recurrenceInterval: '10',
+    activeUntil: { Bob: daysAgo(-4) },
+  })
+
+  await openTab(page, 'Balances')
+  await expectBalance(page, 'Alice', 10)
+  await expectBalance(page, 'Bob', -10)
+
+  await openTab(page, 'Expenses')
+  await openExpense(page, 'Streaming')
+  await expect(
+    page.locator('[data-id]').filter({ hasText: 'Bob' }).getByLabel('until'),
+  ).toHaveValue(daysAgo(-4))
 })

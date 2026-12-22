@@ -243,7 +243,10 @@
         "intervalLabel": "Repeat every",
         "intervalDescription": "Number of periods between repetitions, e.g. 6 with Monthly is half-yearly.",
         "endDateLabel": "Ends on",
-        "endDateDescription": "Optional. No repetition is created after this date."
+        "endDateDescription": "Optional. No repetition is created after this date.",
+        "activeFrom": "Active from",
+        "activeUntil": "until",
+        "activeDescription": "Optional per participant: shares are prorated by the days each was active in a billing period."
       },
       "paidFor": {
         "title": "Paid for",
@@ -491,6 +494,7 @@
     }
   },
   "SchemaErrors": {
+    "activeUntilBeforeFrom": "The last active day must not be before the first.",
     "recurrenceEndBeforeStart": "The end date must not be before the expense date.",
     "min1": "Enter at least one character.",
     "min2": "Enter at least two characters.",

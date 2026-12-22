@@ -96,6 +96,8 @@ export async function createExpense(
           data: expenseFormValues.paidFor.map((paidFor) => ({
             participantId: paidFor.participant,
             shares: paidFor.shares,
+            activeFrom: paidFor.activeFrom ?? null,
+            activeUntil: paidFor.activeUntil ?? null,
           })),
         },
       },
@@ -306,6 +308,8 @@ export async function updateExpense(
           .map((paidFor) => ({
             participantId: paidFor.participant,
             shares: paidFor.shares,
+            activeFrom: paidFor.activeFrom ?? null,
+            activeUntil: paidFor.activeUntil ?? null,
           })),
         update: expenseFormValues.paidFor.map((paidFor) => ({
           where: {
@@ -316,6 +320,8 @@ export async function updateExpense(
           },
           data: {
             shares: paidFor.shares,
+            activeFrom: paidFor.activeFrom ?? null,
+            activeUntil: paidFor.activeUntil ?? null,
           },
         })),
         deleteMany: existingExpense.paidFor.filter(
@@ -437,10 +443,13 @@ export async function getGroupExpenses(
         select: {
           participant: { select: { id: true, name: true } },
           shares: true,
+          activeFrom: true,
+          activeUntil: true,
         },
       },
       splitMode: true,
       recurrenceRule: true,
+      recurringExpenseLink: { select: { nextExpenseDate: true } },
       title: true,
       _count: { select: { documents: true } },
     },
@@ -648,6 +657,8 @@ async function createRecurringExpenses() {
                   data: currentExpenseRecord.paidFor.map((paidFor) => ({
                     participantId: paidFor.participantId,
                     shares: paidFor.shares,
+                    activeFrom: paidFor.activeFrom,
+                    activeUntil: paidFor.activeUntil,
                   })),
                 },
               },

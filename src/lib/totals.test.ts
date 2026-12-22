@@ -325,8 +325,18 @@ describe('getSpendingByParticipant', () => {
         amount: 1000,
         paidBy: { id: 'alice', name: 'Alice' },
         paidFor: [
-          { participant: { id: 'alice', name: 'Alice' }, shares: 1 },
-          { participant: { id: 'bob', name: 'Bob' }, shares: 1 },
+          {
+            participant: { id: 'alice', name: 'Alice' },
+            shares: 1,
+            activeFrom: null,
+            activeUntil: null,
+          },
+          {
+            participant: { id: 'bob', name: 'Bob' },
+            shares: 1,
+            activeFrom: null,
+            activeUntil: null,
+          },
         ],
       }),
     ]

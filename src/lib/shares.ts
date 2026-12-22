@@ -18,7 +18,49 @@ export type ShareInput = {
   /** In minor units. */
   amount: number
   splitMode: SplitMode
-  paidFor: { participantId: string; shares: number }[]
+  paidFor: {
+    participantId: string
+    shares: number
+    /** First and last day (inclusive) a participant shares a recurring cost. */
+    activeFrom?: Date | null
+    activeUntil?: Date | null
+  }[]
+  /**
+   * The billing period of a recurring frame, `end` exclusive. Given, each
+   * share is weighted by the participant's active days within it.
+   */
+  period?: SharePeriod | null
+}
+
+export type SharePeriod = { start: Date; end: Date }
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * The billing period of an expense: from its date to the next frame of its
+ * recurring series. Null for an expense that does not recur.
+ */
+export function getSharePeriod(expense: {
+  expenseDate: Date
+  recurringExpenseLink?: { nextExpenseDate: Date } | null
+}): SharePeriod | null {
+  const end = expense.recurringExpenseLink?.nextExpenseDate
+  return end ? { start: expense.expenseDate, end } : null
+}
+
+function activeDays(
+  { activeFrom, activeUntil }: ShareInput['paidFor'][number],
+  period: SharePeriod,
+): number {
+  const start = Math.max(
+    period.start.getTime(),
+    activeFrom?.getTime() ?? -Infinity,
+  )
+  const end = Math.min(
+    period.end.getTime(),
+    activeUntil ? activeUntil.getTime() + DAY_MS : Infinity,
+  )
+  return Math.max(0, Math.round((end - start) / DAY_MS))
 }
 
 /**
@@ -93,6 +135,22 @@ function apportion(
 }
 
 /**
+ * Weights each share by the participant's active days in the period. With
+ * nobody active, the plain shares are kept so the full amount is still charged.
+ */
+function prorate(
+  shares: number[],
+  paidFors: ShareInput['paidFor'],
+  period: SharePeriod | null | undefined,
+): number[] {
+  if (!period) return shares
+  const weighted = shares.map(
+    (share, index) => share * activeDays(paidFors[index], period),
+  )
+  return weighted.some((weight) => weight > 0) ? weighted : shares
+}
+
+/**
  * The one definition of "what is each participant's share of this expense".
  *
  * Every share is a whole number of minor units and the shares add up to exactly
@@ -113,12 +171,13 @@ export function getExpenseShares(expense: ShareInput): Map<string, number> {
     a.participantId < b.participantId ? -1 : 1,
   )
 
-  const shares = match(expense.splitMode)
+  const baseShares = match(expense.splitMode)
     .with('EVENLY', () => paidFors.map(() => 1))
     .with('BY_SHARES', 'BY_PERCENTAGE', 'BY_AMOUNT', () =>
       paidFors.map(({ shares }) => shares),
     )
     .exhaustive()
+  const shares = prorate(baseShares, paidFors, expense.period)
   const totalShares = shares.reduce((sum, share) => sum + share, 0)
 
   const offset =

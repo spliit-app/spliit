@@ -122,6 +122,10 @@ model ExpensePaidFor {
   expenseId     String
   participantId String
   shares        Int         @default(1)
+  // First and last day (inclusive) the participant shares a recurring cost;
+  // null is unbounded. Shares are prorated by active days per frame.
+  activeFrom    DateTime?   @db.Date
+  activeUntil   DateTime?   @db.Date
 
   @@id([expenseId, participantId])
 }
