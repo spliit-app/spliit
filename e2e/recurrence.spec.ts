@@ -68,3 +68,29 @@ test('materialises past occurrences of a daily expense', async ({ page }) => {
     })
     .toBeGreaterThanOrEqual(4)
 })
+
+test('repeats every N periods and stops at the end date', async ({ page }) => {
+  const groupId = await createGroup(page, {
+    name: `E2E Interval ${uniqueSuffix()}`,
+    participants: PARTICIPANTS,
+  })
+
+  // Every 2 days from 6 days ago falls on -6, -4, -2 and today; ending 3 days
+  // ago keeps only the first two.
+  await addExpense(page, groupId, {
+    title: 'Gym',
+    amount: '30',
+    paidBy: 'Alice',
+    recurrence: 'Daily',
+    recurrenceInterval: '2',
+    recurrenceEndDate: daysAgo(3),
+    date: daysAgo(6),
+  })
+
+  await page.goto(`/groups/${groupId}/expenses`)
+  await expect(expenseCard(page, 'Gym').first()).toBeVisible({
+    timeout: 20_000,
+  })
+  await page.reload()
+  await expect(expenseCard(page, 'Gym')).toHaveCount(2)
+})

@@ -64,6 +64,10 @@ model Expense {
   notes            String?
 
   recurrenceRule         RecurrenceRule?       @default(NONE)
+  // Repeat every N units of recurrenceRule, e.g. MONTHLY with 6 is half-yearly.
+  recurrenceInterval     Int                   @default(1)
+  // Last day a frame may fall on; null repeats forever.
+  recurrenceEndDate      DateTime?             @db.Date
   recurringExpenseLink   RecurringExpenseLink?
   recurringExpenseLinkId String?
 }

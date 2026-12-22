@@ -150,8 +150,24 @@ export const expenseFormSchema = z
       .default([]),
     notes: z.string().max(EXPENSE_NOTES_MAX, 'max5000').optional(),
     recurrenceRule: z.enum(RecurrenceRule).default('NONE'),
+    recurrenceInterval: z.coerce.number().int().min(1).max(365).default(1),
+    // An emptied date input arrives as '', which means "no end".
+    recurrenceEndDate: z.preprocess(
+      (value) => (value === '' || value === null ? undefined : value),
+      z.coerce.date().optional(),
+    ),
   })
   .superRefine((expense, ctx) => {
+    if (
+      expense.recurrenceEndDate &&
+      expense.recurrenceEndDate < expense.expenseDate
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'recurrenceEndBeforeStart',
+        path: ['recurrenceEndDate'],
+      })
+    }
     switch (expense.splitMode) {
       case 'EVENLY':
         break // noop

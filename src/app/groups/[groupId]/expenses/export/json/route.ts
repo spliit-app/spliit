@@ -31,6 +31,8 @@ export async function GET(
           isReimbursement: true,
           splitMode: true,
           recurrenceRule: true,
+          recurrenceInterval: true,
+          recurrenceEndDate: true,
           notes: true,
         },
         orderBy: [{ expenseDate: 'asc' }, { createdAt: 'asc' }],
