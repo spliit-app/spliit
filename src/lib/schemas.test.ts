@@ -1,6 +1,6 @@
 import { expenseFormSchema } from './schemas'
 
-function byAmountExpense(amount: string, shares: string[]) {
+function byAmountExpense(amount: string | number, shares: (string | number)[]) {
   return {
     expenseDate: new Date('2026-09-01'),
     title: 'Dinner',
@@ -57,6 +57,63 @@ describe('expenseFormSchema, split by amount', () => {
     expect(issueMessages(byAmountExpense('100', ['60', '']))).toEqual([
       'noZeroShares',
       'amountSum',
+    ])
+  })
+})
+
+describe('expenseFormSchema, income', () => {
+  it('accepts negative amounts that add up to the income', () => {
+    expect(issueMessages(byAmountExpense('-100', ['-60', '-40']))).toEqual([])
+  })
+
+  it('accepts them in minor units, as the API receives them', () => {
+    expect(issueMessages(byAmountExpense(-10000, [-6000, -4000]))).toEqual([])
+  })
+
+  it('rejects amounts that are not negative', () => {
+    expect(issueMessages(byAmountExpense('-100', ['-150', '50']))).toEqual([
+      'incomeAmountsNegative',
+    ])
+    expect(issueMessages(byAmountExpense('-100', ['-100', '0']))).toEqual([
+      'incomeAmountsNegative',
+    ])
+  })
+
+  it('still takes positive shares and percentages', () => {
+    expect(
+      issueMessages({
+        ...byAmountExpense('-100', ['1', '3']),
+        splitMode: 'BY_SHARES',
+      }),
+    ).toEqual([])
+    expect(
+      issueMessages({
+        ...byAmountExpense('-100', ['-1', '3']),
+        splitMode: 'BY_SHARES',
+      }),
+    ).toEqual(['noZeroShares'])
+    expect(
+      issueMessages({
+        ...byAmountExpense('-100', ['25', '75']),
+        splitMode: 'BY_PERCENTAGE',
+      }),
+    ).toEqual([])
+  })
+
+  it('ignores amounts left over from another mode in an even split', () => {
+    expect(
+      issueMessages({
+        ...byAmountExpense('-100', ['-50.00', '-50.00']),
+        splitMode: 'EVENLY',
+      }),
+    ).toEqual([])
+  })
+})
+
+describe('expenseFormSchema, expense', () => {
+  it('rejects a negative amount in a split by amount', () => {
+    expect(issueMessages(byAmountExpense('100', ['150', '-50']))).toEqual([
+      'noZeroShares',
     ])
   })
 })

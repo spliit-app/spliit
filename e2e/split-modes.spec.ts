@@ -75,6 +75,57 @@ test('splits an expense by amount', async ({ page }) => {
   await expectBalance(page, 'Carol', -20)
 })
 
+test('splits an income by amount', async ({ page }) => {
+  const groupId = await createGroup(page, {
+    name: `E2E IncomeAmount ${uniqueSuffix()}`,
+    participants: PARTICIPANTS,
+  })
+
+  await addExpense(page, groupId, {
+    title: 'Refund',
+    amount: '-100',
+    paidBy: 'Alice',
+    splitMode: 'BY_AMOUNT',
+    shares: { Alice: '-60', Bob: '-30', Carol: '-10' },
+  })
+
+  // Alice holds the 100, of which 60 is hers.
+  await openTab(page, 'Balances')
+  await expectBalance(page, 'Alice', -40)
+  await expectBalance(page, 'Bob', 30)
+  await expectBalance(page, 'Carol', 10)
+})
+
+test('splits an income evenly after trying by amount', async ({ page }) => {
+  const groupId = await createGroup(page, {
+    name: `E2E IncomeEvenly ${uniqueSuffix()}`,
+    participants: PARTICIPANTS,
+  })
+
+  await page.goto(`/groups/${groupId}/expenses/create`)
+  const submit = page.getByRole('button', { name: 'Create', exact: true })
+  await expect(submit).toBeVisible({ timeout: 30_000 })
+
+  await fillStable(page.locator('input[name="title"]'), 'Refund')
+  await fillStable(page.locator('input[name="amount"]'), '-90')
+  await selectRadixOption(page, page.getByTestId('paid-by'), 'Alice')
+  await page.getByRole('button', { name: /Advanced splitting options/ }).click()
+
+  // By amount fills in negative amounts, which stay in the form.
+  await selectRadixOption(page, page.getByTestId('split-mode'), /By amount/)
+  await expect(paidForRow(page, 'Bob').getByRole('textbox')).toHaveValue(
+    '-30.00',
+  )
+  await selectRadixOption(page, page.getByTestId('split-mode'), /^Evenly$/)
+  await submit.click()
+  await page.waitForURL(EXPENSES_URL, { timeout: 30_000 })
+
+  await openTab(page, 'Balances')
+  await expectBalance(page, 'Alice', -60)
+  await expectBalance(page, 'Bob', 30)
+  await expectBalance(page, 'Carol', 30)
+})
+
 test('keeps a by-amount split that skips a participant when reopened', async ({
   page,
 }) => {

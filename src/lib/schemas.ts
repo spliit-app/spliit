@@ -122,18 +122,7 @@ export const expenseFormSchema = z
         }),
       )
       .min(1, 'paidForMin1')
-      .max(100)
-      .superRefine((paidFor, ctx) => {
-        for (const { shares } of paidFor) {
-          const shareNumber = Number(shares)
-          if (shareNumber <= 0) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: 'noZeroShares',
-            })
-          }
-        }
-      }),
+      .max(100),
     splitMode: z.enum(SplitMode).default('EVENLY'),
     saveDefaultSplittingOptions: z.boolean(),
     isReimbursement: z.boolean(),
@@ -152,6 +141,26 @@ export const expenseFormSchema = z
     recurrenceRule: z.enum(RecurrenceRule).default('NONE'),
   })
   .superRefine((expense, ctx) => {
+    // An even split ignores the shares. The form can leave amounts of another
+    // split mode in them, where the user no longer sees them.
+    if (expense.splitMode !== 'EVENLY') {
+      // An income is an expense with a negative amount, so the amounts it is
+      // split into are negative too.
+      const isIncomeByAmount =
+        expense.splitMode === 'BY_AMOUNT' && expense.amount < 0
+      for (const { shares } of expense.paidFor) {
+        const shareNumber = Number(String(shares).replace(/,/g, '.'))
+        if (isIncomeByAmount ? shareNumber >= 0 : shareNumber <= 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: isIncomeByAmount
+              ? 'incomeAmountsNegative'
+              : 'noZeroShares',
+            path: ['paidFor'],
+          })
+        }
+      }
+    }
     switch (expense.splitMode) {
       case 'EVENLY':
         break // noop
