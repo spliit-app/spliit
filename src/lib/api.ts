@@ -673,6 +673,19 @@ async function createRecurringExpenses() {
             },
           })
 
+          // Log after the conditional link update so a concurrent race rolls
+          // back without recording a duplicate activity entry. Leave
+          // participantId unset so the feed attributes it to "Someone".
+          await transaction.activity.create({
+            data: {
+              id: randomId(),
+              groupId: currentExpenseRecord.groupId,
+              activityType: ActivityType.CREATE_EXPENSE,
+              expenseId: newExpense.id,
+              data: newExpense.title,
+            },
+          })
+
           return newExpense
         })
         .catch(() => {
