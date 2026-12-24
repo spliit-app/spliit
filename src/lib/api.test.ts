@@ -49,6 +49,7 @@ describe('getGroupExpenses', () => {
       createdAt: new Date(),
     }))
     const transaction = {
+      activity: { create: jest.fn() },
       expense: { create: createExpense },
       recurringExpenseLink: { update: jest.fn() },
     }
@@ -127,8 +128,10 @@ describe('createRecurringExpenses', () => {
       expenseDate: data.expenseDate,
       createdAt: new Date(),
     }))
+    const createActivity = jest.fn()
     const updateLink = jest.fn()
     const transaction = {
+      activity: { create: createActivity },
       expense: { create: createExpense },
       recurringExpenseLink: { update: updateLink },
     }
@@ -148,7 +151,7 @@ describe('createRecurringExpenses', () => {
       .mockImplementation((async (callback: (tx: unknown) => unknown) =>
         callback(transaction)) as never)
     jest.mocked(prisma.expense.findMany).mockResolvedValue([])
-    return { createExpense, updateLink }
+    return { createActivity, createExpense, updateLink }
   }
 
   beforeEach(() => jest.clearAllMocks())
@@ -215,6 +218,50 @@ describe('createRecurringExpenses', () => {
     expect(day(created[0].expenseDate)).toBe('2025-02-28')
     expect(day(created[1].expenseDate)).toBe('2026-02-28')
     expect(created[0].recurringExpenseLink.create.anchorDay).toBe(29)
+  })
+
+  it('logs a CREATE_EXPENSE activity entry for each created occurrence', async () => {
+    const { createActivity, createExpense } = setUp({
+      recurrenceRule: 'YEARLY',
+      expenseDate: new Date(Date.UTC(2024, 1, 29)),
+      nextExpenseDate: new Date(Date.UTC(2025, 1, 28)),
+      anchorDay: 29,
+    })
+
+    await getGroupExpenses('group-1')
+
+    const created = createExpense.mock.calls.map(([{ data }]) => data)
+    expect(createActivity).toHaveBeenCalledTimes(created.length)
+    created.forEach((expense, index) => {
+      expect(createActivity.mock.calls[index][0].data).toEqual({
+        id: expect.any(String),
+        groupId: 'group-1',
+        activityType: 'CREATE_EXPENSE',
+        expenseId: expense.id,
+        data: 'Rent',
+      })
+      expect(
+        createActivity.mock.calls[index][0].data.participantId,
+      ).toBeUndefined()
+    })
+  })
+
+  it('does not log activity if updating the recurring link fails', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+    const { createActivity, updateLink } = setUp({
+      recurrenceRule: 'MONTHLY',
+      expenseDate: new Date(Date.UTC(2025, 0, 31)),
+      nextExpenseDate: new Date(Date.UTC(2025, 1, 28)),
+      anchorDay: 31,
+    })
+    updateLink.mockRejectedValueOnce(new Error('Record not found'))
+
+    await getGroupExpenses('group-1')
+
+    expect(createActivity).not.toHaveBeenCalled()
+    consoleErrorSpy.mockRestore()
   })
 })
 
