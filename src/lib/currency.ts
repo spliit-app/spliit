@@ -93,6 +93,7 @@ export const supportedCurrencyCodes = [
   'MGA',
   'MMK',
   'MOP',
+  'MRU',
   'MUR',
   'MZN',
   'NAD',

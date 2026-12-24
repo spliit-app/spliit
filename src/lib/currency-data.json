@@ -729,6 +729,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "Ouguiya Mauritania",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "Rupee Mauritius",
       "symbol_native": "MURs",
@@ -1736,6 +1745,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "ouguiya maurità",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -2749,6 +2767,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "mauritánská ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "mauricijská rupie",
       "symbol_native": "MURs",
@@ -3756,6 +3783,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "Mauretanischer Ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -4769,6 +4805,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "Mauritaania ugia",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "Mauritiuse ruupia",
       "symbol_native": "MURs",
@@ -5776,6 +5821,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "Mauritanian Ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -6789,6 +6843,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "uguiya mauritano",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "rupia mauriciana",
       "symbol_native": "MURs",
@@ -7796,6 +7859,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "uguiya mauritaniarra",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -8809,6 +8881,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "ouguiya mauritanien",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "roupie mauricienne",
       "symbol_native": "MURs",
@@ -9816,6 +9897,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "ouguiya della Mauritania",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -10829,6 +10919,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "Mauritanijos ugija",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "Mauricijaus rupija",
       "symbol_native": "MURs",
@@ -11836,6 +11935,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "mauritániai ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -12849,6 +12957,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "Mauritaanse ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "Mauritiaanse roepie",
       "symbol_native": "MURs",
@@ -13856,6 +13973,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "ugija mauretańska",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -14869,6 +14995,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "Ouguiya mauritana",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "Rupia mauriciana",
       "symbol_native": "MURs",
@@ -15876,6 +16011,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "Ouguiya mauritana",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -16889,6 +17033,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "ouguiya mauritană",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "rupie mauritiană",
       "symbol_native": "MURs",
@@ -17896,6 +18049,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "Mauritanian ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -18909,6 +19071,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "mauretansk ouguiya",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "mauritisk rupie",
       "symbol_native": "MURs",
@@ -19916,6 +20087,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "Moritanya ugiyası",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -20929,6 +21109,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "мавританская угия",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "Маврикийская рупия",
       "symbol_native": "MURs",
@@ -21936,6 +22125,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "мавританська угія",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -22949,6 +23147,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "אואוגויה מאוריטני",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "רופי מאוריציני",
       "symbol_native": "MURs",
@@ -23956,6 +24163,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "أوقية موريتانية",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -24969,6 +25185,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "모리타니 우기야",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "모리셔스 루피",
       "symbol_native": "MURs",
@@ -25976,6 +26201,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "モーリタニア ウギア",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
@@ -26989,6 +27223,15 @@
       "rounding": 0,
       "decimal_digits": 2
     },
+    "MRU": {
+      "name": "毛里塔尼亚乌吉亚",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
     "MUR": {
       "name": "毛里求斯卢比",
       "symbol_native": "MURs",
@@ -27996,6 +28239,15 @@
       "symbol": "MOP$",
       "code": "MOP",
       "name_plural": "Macanese patacas",
+      "rounding": 0,
+      "decimal_digits": 2
+    },
+    "MRU": {
+      "name": "茅利塔尼亞烏吉亞",
+      "symbol_native": "أ.م.",
+      "symbol": "UM",
+      "code": "MRU",
+      "name_plural": "Mauritanian ouguiyas",
       "rounding": 0,
       "decimal_digits": 2
     },
