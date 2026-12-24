@@ -349,6 +349,11 @@
   "Balances": {
     "title": "Balances",
     "description": "This is the amount that each participant paid or was paid for.",
+    "copyAsText": "Copy as text",
+    "copiedAsText": "Copied",
+    "copyAsTextErrorTitle": "Could not copy balances",
+    "copyAsTextErrorDescription": "Please check your browser clipboard permissions and try again.",
+    "textSummaryOwes": "{from} owes {to} {amount}",
     "Reimbursements": {
       "title": "Suggested reimbursements",
       "description": "Here are suggestions for optimized reimbursements between participants.",

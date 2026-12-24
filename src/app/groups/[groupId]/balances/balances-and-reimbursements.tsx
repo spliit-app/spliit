@@ -2,6 +2,7 @@
 
 import { BalancesList } from '@/app/groups/[groupId]/balances-list'
 import { ReimbursementList } from '@/app/groups/[groupId]/reimbursement-list'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -10,11 +11,14 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useToast } from '@/components/ui/use-toast'
 import { TrackPage } from '@/lib/analytics/track-page'
+import { formatBalancesAsText } from '@/lib/format-balances-text'
 import { getCurrencyFromGroup } from '@/lib/utils'
 import { trpc } from '@/trpc/client'
-import { useTranslations } from 'next-intl'
-import { Fragment, useEffect } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import { Fragment, useEffect, useState } from 'react'
 import { match } from 'ts-pattern'
 import { useCurrentGroup } from '../current-group-context'
 
@@ -26,6 +30,9 @@ export default function BalancesAndReimbursements() {
       groupId,
     })
   const t = useTranslations('Balances')
+  const locale = useLocale()
+  const { toast } = useToast()
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     // Until we use tRPC more widely and can invalidate the cache on expense
@@ -33,16 +40,79 @@ export default function BalancesAndReimbursements() {
     utils.groups.balances.invalidate()
   }, [utils])
 
+  useEffect(() => {
+    if (!copied) return
+    const timeout = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timeout)
+  }, [copied])
+
   const isLoading = balancesAreLoading || !balancesData || !group
+
+  const handleCopyAsText = async () => {
+    if (!balancesData || !group) return
+    const summary = formatBalancesAsText({
+      groupName: group.name,
+      balances: balancesData.balances,
+      reimbursements: balancesData.reimbursements,
+      participants: group.participants,
+      currency: getCurrencyFromGroup(group),
+      locale,
+      labels: {
+        balancesHeading: t('title'),
+        reimbursementsHeading: t('Reimbursements.title'),
+        noReimbursements: t('Reimbursements.noImbursements'),
+        owesLine: (from, to, amount) =>
+          t('textSummaryOwes', { from, to, amount }),
+      },
+    })
+    try {
+      await navigator.clipboard.writeText(summary)
+      setCopied(true)
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: t('copyAsTextErrorTitle'),
+        description: t('copyAsTextErrorDescription'),
+      })
+    }
+  }
 
   return (
     <>
       <TrackPage path={`/groups/${groupId}/balances`} />
       <Card className="mb-4">
-        <CardHeader>
-          <CardTitle>{t('title')}</CardTitle>
-          <CardDescription>{t('description')}</CardDescription>
-        </CardHeader>
+        <div className="flex flex-1">
+          <CardHeader className="flex-1">
+            <CardTitle>{t('title')}</CardTitle>
+            <CardDescription>{t('description')}</CardDescription>
+          </CardHeader>
+          {!isLoading && (
+            <CardHeader className="flex flex-row space-y-0 items-start">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleCopyAsText}
+                aria-label={t('copyAsText')}
+                className="shrink-0"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">
+                      {t('copiedAsText')}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">{t('copyAsText')}</span>
+                  </>
+                )}
+              </Button>
+            </CardHeader>
+          )}
+        </div>
         <CardContent>
           {isLoading ? (
             <BalancesLoading participantCount={group?.participants.length} />
