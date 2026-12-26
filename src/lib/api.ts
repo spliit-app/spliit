@@ -278,9 +278,11 @@ export async function updateExpense(
     data: {
       expenseDate: expenseFormValues.expenseDate,
       amount: expenseFormValues.amount,
-      originalAmount: expenseFormValues.originalAmount,
-      originalCurrency: expenseFormValues.originalCurrency,
-      conversionRate: expenseFormValues.conversionRate,
+      // The form leaves these out once an expense is in the group currency.
+      // Prisma ignores undefined, so without null the old values would stay.
+      originalAmount: expenseFormValues.originalAmount ?? null,
+      originalCurrency: expenseFormValues.originalCurrency ?? null,
+      conversionRate: expenseFormValues.conversionRate ?? null,
       title: expenseFormValues.title,
       categoryId: expenseFormValues.category,
       paidById: expenseFormValues.paidBy,

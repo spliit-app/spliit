@@ -161,6 +161,42 @@ test('keeps a by-amount split of a converted expense when reopened', async ({
   await expect(shareInput('Bob')).toHaveValue('40')
 })
 
+test('forgets the original currency when an expense goes back to the group currency', async ({
+  page,
+}) => {
+  const groupId = await createGroup(page, {
+    name: `E2E CurrencyBack ${uniqueSuffix()}`,
+    participants: PARTICIPANTS,
+  })
+  const currency = fieldByLabel(page, 'Currency of expense').getByRole(
+    'combobox',
+  )
+
+  await openExpenseForm(page, groupId)
+  await fillStable(page.locator('input[name="title"]'), 'Madrid taxi')
+  await selectRadixOption(page, currency, /Euro \(EUR\)/)
+  await setOriginalAmount(page, '80')
+  await expect(page.locator('input[name="amount"]')).toHaveValue('100')
+  await selectRadixOption(page, page.getByTestId('paid-by'), 'Alice')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(EXPENSES_URL, { timeout: 30_000 })
+  await expect(expenseCard(page, 'Madrid taxi')).toContainText('€80.00')
+
+  // It was 30 USD all along.
+  await openExpense(page, 'Madrid taxi')
+  await selectRadixOption(page, currency, /US Dollar \(USD\)/)
+  await fillStable(page.locator('input[name="amount"]'), '30')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.waitForURL(EXPENSES_URL, { timeout: 30_000 })
+
+  await expect(expenseCard(page, 'Madrid taxi')).toContainText(money(30))
+  await expect(expenseCard(page, 'Madrid taxi')).not.toContainText('€')
+
+  await openExpense(page, 'Madrid taxi')
+  await expect(currency).toContainText('USD')
+  await expect(page.locator('input[name="originalAmount"]')).toBeHidden()
+})
+
 test('exports the original currency and rate to CSV', async ({ page }) => {
   const groupId = await createGroup(page, {
     name: `E2E CurrencyExport ${uniqueSuffix()}`,

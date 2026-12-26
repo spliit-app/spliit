@@ -315,4 +315,24 @@ describe('updateExpense', () => {
       anchorDay: null,
     })
   })
+
+  it('clears the original currency of an expense that is no longer converted', async () => {
+    // The form leaves these out when the expense is in the group currency.
+    // Prisma skips undefined values, which would keep the stored ones.
+    await linkUpdate(
+      formValues({
+        originalAmount: undefined,
+        originalCurrency: undefined,
+        conversionRate: undefined,
+      }),
+    )
+
+    expect(
+      jest.mocked(prisma.expense.update).mock.calls[0][0].data,
+    ).toMatchObject({
+      originalAmount: null,
+      originalCurrency: null,
+      conversionRate: null,
+    })
+  })
 })
