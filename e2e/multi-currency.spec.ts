@@ -192,3 +192,93 @@ test('exports the original currency and rate to CSV', async ({ page }) => {
   expect(csv).toContain('EUR')
   expect(csv).toContain('1.25')
 })
+
+test('keeps explicit foreign shares when the exchange rate changes', async ({
+  page,
+}) => {
+  const groupId = await createGroup(page, {
+    name: 'E2E RateChange ' + uniqueSuffix(),
+    participants: PARTICIPANTS,
+  })
+
+  await openExpenseForm(page, groupId)
+  await fillStable(page.locator('input[name="title"]'), 'Rate change')
+  await selectRadixOption(
+    page,
+    fieldByLabel(page, 'Currency of expense').getByRole('combobox'),
+    /Euro \(EUR\)/,
+  )
+  await setOriginalAmount(page, '100')
+  await expect(page.locator('input[name="amount"]')).toHaveValue('125')
+  await page.getByRole('button', { name: 'Use custom rate' }).click()
+  await selectRadixOption(page, page.getByTestId('paid-by'), 'Alice')
+  await page.getByRole('button', { name: /Advanced splitting options/ }).click()
+  await selectRadixOption(page, page.getByTestId('split-mode'), /By amount/)
+
+  const row = (name: string) => paidForRow(page, name).getByRole('textbox')
+  await fillStable(row('Alice').first(), '60')
+  await fillStable(row('Bob').first(), '40')
+  await expect(row('Alice').last()).toHaveValue('75.00')
+  await expect(row('Bob').last()).toHaveValue('50.00')
+
+  await fillStable(page.locator('input[name="conversionRate"]'), '2')
+  await expect(page.locator('input[name="amount"]')).toHaveValue('200')
+  await expect(row('Alice').first()).toHaveValue('60')
+  await expect(row('Bob').first()).toHaveValue('40')
+  await expect(row('Alice').last()).toHaveValue('120.00')
+  await expect(row('Bob').last()).toHaveValue('80.00')
+
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(EXPENSES_URL, { timeout: 30_000 })
+  const response = await page.request.get(
+    '/groups/' + groupId + '/expenses/export/csv',
+  )
+  expect(response.status()).toBe(200)
+  // CSV contains signed shares, not net balances.
+  expect(await response.text()).toMatch(/,120,-80(?:\r?\n|$)/)
+  await openTab(page, 'Balances')
+  await expectBalance(page, 'Alice', 80)
+  await expectBalance(page, 'Bob', -80)
+})
+
+test('rebalances only the unedited remainder after changing a rate', async ({
+  page,
+}) => {
+  const groupId = await createGroup(page, {
+    name: 'E2E RateRemainder ' + uniqueSuffix(),
+    participants: ['Alice', 'Bob', 'Carol'],
+  })
+
+  await openExpenseForm(page, groupId)
+  await fillStable(page.locator('input[name="title"]'), 'Mixed shares')
+  await selectRadixOption(
+    page,
+    fieldByLabel(page, 'Currency of expense').getByRole('combobox'),
+    /Euro \(EUR\)/,
+  )
+  await setOriginalAmount(page, '100')
+  await expect(page.locator('input[name="amount"]')).toHaveValue('125')
+  await page.getByRole('button', { name: 'Use custom rate' }).click()
+  await selectRadixOption(page, page.getByTestId('paid-by'), 'Alice')
+  await page.getByRole('button', { name: /Advanced splitting options/ }).click()
+  await selectRadixOption(page, page.getByTestId('split-mode'), /By amount/)
+
+  const row = (name: string) => paidForRow(page, name).getByRole('textbox')
+  await fillStable(row('Alice').first(), '60')
+  await fillStable(row('Bob').last(), '25')
+  await expect(row('Alice').last()).toHaveValue('75.00')
+  await expect(row('Carol').last()).toHaveValue('25.00')
+
+  await fillStable(page.locator('input[name="conversionRate"]'), '2')
+  await expect(page.locator('input[name="amount"]')).toHaveValue('200')
+  await expect(row('Alice').last()).toHaveValue('120.00')
+  await expect(row('Bob').last()).toHaveValue('25')
+  await expect(row('Carol').last()).toHaveValue('55.00')
+
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(EXPENSES_URL, { timeout: 30_000 })
+  await openTab(page, 'Balances')
+  await expectBalance(page, 'Alice', 80)
+  await expectBalance(page, 'Bob', -25)
+  await expectBalance(page, 'Carol', -55)
+})

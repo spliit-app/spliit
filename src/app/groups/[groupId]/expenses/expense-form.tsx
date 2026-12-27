@@ -68,7 +68,7 @@ import { ChevronRight, Save } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { match } from 'ts-pattern'
 import { DeletePopup } from '../../../../components/delete-popup'
@@ -403,9 +403,24 @@ export function ExpenseForm({
    */
   const convertFromGroupCurrency = !!form.watch('isReimbursement')
 
+  // A rate-only edit changes the total without changing what was entered in
+  // the original currency. Do not reset the manually entered shares for that
+  // one conversion-driven amount update.
+  const preserveSharesForAmount = useRef<number | null>(null)
+  const watchedSplitMode = form.watch('splitMode')
+  const watchedAmount = form.watch('amount')
   useEffect(() => {
+    const preservedAmount = preserveSharesForAmount.current
+    preserveSharesForAmount.current = null
+    if (
+      preservedAmount !== null &&
+      watchedSplitMode === 'BY_AMOUNT' &&
+      Number(watchedAmount) === preservedAmount
+    ) {
+      return
+    }
     setShareEdits(new Map())
-  }, [form.watch('splitMode'), form.watch('amount')])
+  }, [watchedSplitMode, watchedAmount])
 
   useEffect(() => {
     const splitMode = form.getValues().splitMode
@@ -475,9 +490,18 @@ export function ExpenseForm({
     }
   }, [exchangeRate.data, usingCustomConversionRate])
 
+  const previousConversion = useRef<{
+    rate: number
+    amount: number
+    currency: string
+  } | null>(null)
+
   // Original currency -> group currency, for regular expenses.
   useEffect(() => {
-    if (convertFromGroupCurrency || !conversionRequired) return
+    if (convertFromGroupCurrency || !conversionRequired) {
+      previousConversion.current = null
+      return
+    }
     if (!form.getFieldState('originalAmount').isTouched) return
     const originalAmount = form.getValues('originalAmount') ?? 0
     const conversionRate = form.getValues('conversionRate')
@@ -490,6 +514,63 @@ export function ExpenseForm({
       )
       if (converted !== null) {
         const v = enforceCurrencyPattern(converted, groupCurrency)
+        const previous = previousConversion.current
+        const current = {
+          rate: Number(conversionRate),
+          amount: Number(originalAmount),
+          currency: originalCurrency.code,
+        }
+        // Share edits can re-render this effect, but only conversion changes
+        // should recompute the total (or adjust previously entered shares).
+        if (
+          previous &&
+          previous.rate === current.rate &&
+          previous.amount === current.amount &&
+          previous.currency === current.currency
+        ) {
+          return
+        }
+        previousConversion.current = current
+        if (
+          previous &&
+          previous.rate !== current.rate &&
+          previous.amount === current.amount &&
+          previous.currency === current.currency &&
+          form.getValues('splitMode') === 'BY_AMOUNT'
+        ) {
+          // The last edited currency is represented by originalAmount: typing
+          // a group-currency share replaces the row and removes that field.
+          // Reconvert only explicit foreign shares; keep explicit group shares
+          // and let the existing balancing effect distribute the remainder.
+          let reconverted = false
+          const paidFor = form.getValues('paidFor').map((participant) => {
+            if (
+              shareEdits.get(participant.participant) !== 'edited' ||
+              participant.originalAmount == null ||
+              participant.originalAmount === ''
+            ) {
+              return participant
+            }
+            const share = convertToGroupCurrency(
+              Number(participant.originalAmount),
+              current.rate,
+              groupCurrency,
+            )
+            if (share === null) return participant
+            reconverted = true
+            return {
+              ...participant,
+              shares: enforceCurrencyPattern(share, groupCurrency),
+            }
+          })
+          if (reconverted) {
+            if (Number(v) !== Number(form.getValues('amount'))) {
+              preserveSharesForAmount.current = Number(v)
+            }
+            form.setValue('paidFor', paidFor, { shouldValidate: true })
+            setShareEdits((previous) => new Map(previous))
+          }
+        }
         const income = Number(v) < 0
         setIsIncome(income)
         if (income) form.setValue('isReimbursement', false)
@@ -502,6 +583,8 @@ export function ExpenseForm({
     form.getFieldState('originalAmount').isTouched,
     convertFromGroupCurrency,
     conversionRequired,
+    originalCurrency.code,
+    shareEdits,
   ])
 
   // Group currency -> original currency, for repayments: the group-currency amount settles
