@@ -1,4 +1,5 @@
 import { getCurrency } from '@/lib/currency'
+import { canAccess } from '@/lib/oidc'
 import { prisma } from '@/lib/prisma'
 import { getExpenseShares } from '@/lib/shares'
 import {
@@ -46,6 +47,7 @@ export async function GET(
   { params }: { params: Promise<{ groupId: string }> },
 ) {
   const { groupId } = await params
+  if (!(await canAccess(groupId))) return new Response(null, { status: 403 })
   const group = await prisma.group.findUnique({
     where: { id: groupId },
     select: {
@@ -180,6 +182,7 @@ export async function GET(
   // \uFEFF character is added at the beginning of the CSV content to ensure that it is interpreted as UTF-8 with BOM (Byte Order Mark), which helps some applications correctly interpret the encoding.
   return new NextResponse(`\uFEFF${csv}`, {
     headers: {
+      'Cache-Control': 'private, no-store',
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': contentDisposition(fullFilename, {
         type: 'attachment',

@@ -18,10 +18,11 @@ export const CreateGroup = ({
     <GroupForm
       defaultCurrencyCode={defaultCurrencyCode}
       onSubmit={async (groupFormValues) => {
-        const { groupId } = await mutateAsync({ groupFormValues })
+        const { groupId, accountMode } = await mutateAsync({ groupFormValues })
         // Saved here rather than only once the group page has loaded it, so the
         // group is not lost if the user leaves before that.
-        saveRecentGroup({ id: groupId, name: groupFormValues.name })
+        if (!accountMode)
+          saveRecentGroup({ id: groupId, name: groupFormValues.name })
         await utils.groups.invalidate()
         router.push(`/groups/${groupId}`)
       }}

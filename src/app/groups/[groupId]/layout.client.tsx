@@ -42,10 +42,10 @@ export function GroupLayoutClient({
 
   return (
     <CurrentGroupProvider {...props}>
-      <GroupHeader />
+      <GroupHeader invite={data?.invite} />
       <DeleteGroupNotice />
       {children}
-      <SaveGroupLocally />
+      {!data?.invite && <SaveGroupLocally />}
     </CurrentGroupProvider>
   )
 }

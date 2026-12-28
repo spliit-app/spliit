@@ -17,12 +17,17 @@ import { useTranslations } from 'next-intl'
 
 type Props = {
   group: Group
+  invite?: string
 }
 
-export function ShareButton({ group }: Props) {
+export function ShareButton({ group, invite }: Props) {
   const t = useTranslations('Share')
   const baseUrl = useBaseUrl()
-  const url = baseUrl && `${baseUrl}/groups/${group.id}/expenses?ref=share`
+  const url =
+    baseUrl &&
+    (invite
+      ? `${baseUrl}/join#${invite}`
+      : `${baseUrl}/groups/${group.id}/expenses?ref=share`)
 
   return (
     <Popover>

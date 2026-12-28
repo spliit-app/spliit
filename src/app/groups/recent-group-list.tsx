@@ -70,20 +70,24 @@ function sortGroups({
   }
 }
 
-export function RecentGroupList() {
+export function RecentGroupList({
+  accountMode = false,
+}: {
+  accountMode?: boolean
+}) {
   const [state, setState] = useState<RecentGroupsState>({ status: 'pending' })
 
   const loadGroups = useCallback(() => {
-    const groupsInStorage = getRecentGroups()
-    const starredGroups = getStarredGroups()
-    const archivedGroups = getArchivedGroups()
+    const groupsInStorage = accountMode ? [] : getRecentGroups()
+    const starredGroups = accountMode ? [] : getStarredGroups()
+    const archivedGroups = accountMode ? [] : getArchivedGroups()
     setState({
       status: 'partial',
       groups: groupsInStorage,
       starredGroups,
       archivedGroups,
     })
-  }, [])
+  }, [accountMode])
 
   useEffect(() => {
     loadGroups()
@@ -124,7 +128,7 @@ function RecentGroupList_({
   // Groups that were requested but not returned have been deleted: forget
   // them. Only the requested ones can be judged, as the query is capped.
   useEffect(() => {
-    if (!data) return
+    if (!data || data.accountMode) return
     const foundGroupIds = new Set(data.groups.map((group) => group.id))
     const deletedGroupIds = groupIds.filter((id) => !foundGroupIds.has(id))
     if (deletedGroupIds.length === 0) return
@@ -168,6 +172,25 @@ function RecentGroupList_({
             {t('NoRecent.orAsk')}
           </p>
         </div>
+      </GroupsPage>
+    )
+  }
+
+  if (data.accountMode) {
+    return (
+      <GroupsPage reload={refetch}>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {data.groups.map((group) => (
+            <li key={group.id}>
+              <Link
+                className="block rounded-lg border p-4"
+                href={`/groups/${group.id}`}
+              >
+                {group.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </GroupsPage>
     )
   }

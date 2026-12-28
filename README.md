@@ -60,6 +60,8 @@ Here is the current state of translation:
 <img src="https://hosted.weblate.org/widget/spliit/spliit/multi-auto.svg" alt="Translation status" />
 </a>
 
+For optional sign-in on a self-hosted instance, see [OpenID Connect](OIDC.md).
+
 ## Run locally
 
 1. Clone the repository (or fork it if you intend to contribute)

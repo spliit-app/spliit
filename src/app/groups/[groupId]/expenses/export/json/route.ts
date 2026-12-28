@@ -1,3 +1,4 @@
+import { canAccess } from '@/lib/oidc'
 import { prisma } from '@/lib/prisma'
 import { create as contentDisposition } from 'content-disposition'
 import { NextResponse } from 'next/server'
@@ -7,6 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ groupId: string }> },
 ) {
   const { groupId } = await params
+  if (!(await canAccess(groupId))) return new Response(null, { status: 403 })
   const group = await prisma.group.findUnique({
     where: { id: groupId },
     select: {
@@ -56,6 +58,7 @@ export async function GET(
   const filename = `Spliit Export - ${date}`
   return NextResponse.json(group, {
     headers: {
+      'Cache-Control': 'private, no-store',
       'content-type': 'application/json',
       'content-disposition': contentDisposition(`${filename}.json`),
     },

@@ -12,10 +12,21 @@ import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
 
-export async function createGroup(groupFormValues: GroupFormValues) {
+export async function createGroup(
+  groupFormValues: GroupFormValues,
+  accountId?: string | null,
+) {
   return prisma.group.create({
     data: {
       id: randomId(),
+      access: accountId
+        ? {
+            create: {
+              invite: randomId(),
+              members: { connect: { id: accountId } },
+            },
+          }
+        : undefined,
       name: groupFormValues.name,
       information: groupFormValues.information,
       currency: groupFormValues.currency,
@@ -118,6 +129,7 @@ export async function deleteExpense(
   participantId?: string,
 ) {
   const existingExpense = await getExpense(groupId, expenseId)
+  if (!existingExpense) throw new Error('Invalid expense ID')
   await logActivity(groupId, ActivityType.DELETE_EXPENSE, {
     participantId,
     expenseId,
@@ -125,7 +137,7 @@ export async function deleteExpense(
   })
 
   await prisma.expense.delete({
-    where: { id: expenseId },
+    where: { id: expenseId, groupId },
     include: { paidFor: true, paidBy: true },
   })
 }
@@ -196,10 +208,13 @@ export async function getGroupExpensesParticipants(groupId: string) {
   )
 }
 
-export async function getGroups(groupIds: string[]) {
+export async function getGroups(groupIds: string[], accountId?: string | null) {
   return (
     await prisma.group.findMany({
-      where: { id: { in: groupIds } },
+      where: accountId
+        ? { access: { members: { some: { id: accountId } } } }
+        : { id: { in: groupIds } },
+      orderBy: accountId ? { createdAt: 'desc' } : undefined,
       include: { _count: { select: { participants: true } } },
     })
   ).map((group) => ({
@@ -274,7 +289,7 @@ export async function updateExpense(
   )
 
   return prisma.expense.update({
-    where: { id: expenseId },
+    where: { id: expenseId, groupId },
     data: {
       expenseDate: expenseFormValues.expenseDate,
       amount: expenseFormValues.amount,
@@ -488,7 +503,7 @@ export async function getActiveRecurringExpenses(groupId: string) {
 
 export async function getExpense(groupId: string, expenseId: string) {
   return prisma.expense.findUnique({
-    where: { id: expenseId },
+    where: { id: expenseId, groupId },
     include: {
       paidBy: true,
       paidFor: true,

@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { useCurrentGroup } from './current-group-context'
 
-export const GroupHeader = () => {
+export const GroupHeader = ({ invite }: { invite?: string }) => {
   const { isLoading, groupId, group } = useCurrentGroup()
 
   return (
@@ -23,7 +23,7 @@ export const GroupHeader = () => {
 
       <div className="flex gap-2 justify-between">
         <GroupTabs groupId={groupId} />
-        {group && <ShareButton group={group} />}
+        {group && <ShareButton group={group} invite={invite} />}
       </div>
     </div>
   )
