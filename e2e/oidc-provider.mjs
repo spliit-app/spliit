@@ -105,6 +105,7 @@ createServer(
         )
         if (
           !['alice', 'bob', 'cancel', 'paused'].includes(user) &&
+          !/^legacy-(member|guest|unassigned)-[a-z0-9]+$/.test(user) &&
           !Object.hasOwn(invalidClaims, user)
         )
           throw Error()

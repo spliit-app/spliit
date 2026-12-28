@@ -174,6 +174,7 @@ export async function GET(request: NextRequest) {
     request.headers.get('host') !== new URL(auth.origin).host
   )
     return invalid()
+  const { preassigned } = auth
   const params = request.nextUrl.searchParams
   const state = params.get('state')
   if (
@@ -228,11 +229,14 @@ export async function GET(request: NextRequest) {
         where: { state, expires: { gt: new Date() } },
       })
       const identity = { issuer: claims.iss, subject: claims.sub }
-      const account = await tx.oidcAccount.upsert({
-        where: { issuer_subject: identity },
-        create: identity,
-        update: { subject: claims.sub },
-      })
+      const where = { issuer_subject: identity }
+      const account = preassigned
+        ? await tx.oidcAccount.findUniqueOrThrow({ where })
+        : await tx.oidcAccount.upsert({
+            where,
+            create: identity,
+            update: { subject: claims.sub },
+          })
       await tx.oidcSession.deleteMany({ where: { browserId: family.id } })
       await tx.oidcSession.create({
         data: {

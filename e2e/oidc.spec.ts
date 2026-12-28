@@ -1,4 +1,6 @@
+import { spawnSync } from 'node:child_process'
 import { APIRequestContext } from '@playwright/test'
+import { Client, escapeIdentifier, escapeLiteral } from 'pg'
 import { createGroup, uniqueSuffix } from './app'
 import { expect, test } from './fixtures'
 
@@ -15,6 +17,7 @@ async function login(
   user: string,
   invite?: string,
   tamper?: 'nonce' | 'code_challenge',
+  providerRequest = request,
 ) {
   if (
     !(await request.storageState()).cookies.some((c) =>
@@ -34,16 +37,16 @@ async function login(
   for (const key of ['state', 'nonce', 'code_challenge'])
     expect(!!authorize.searchParams.get(key)).toBe(true)
   if (tamper) authorize.searchParams.set(tamper, 'x'.repeat(43))
-  const interaction = await request.get(authorize.href)
+  const interaction = await providerRequest.get(authorize.href)
   expect(interaction.status()).toBe(200)
-  let response = await request.post(interaction.url(), {
+  let response = await providerRequest.post(interaction.url(), {
     form: { user },
     maxRedirects: 0,
   })
   for (let i = 0; i < 10; i++) {
     const target = new URL(response.headers().location, response.url())
     if (target.origin === origin) return target
-    response = await request.get(target.href, { maxRedirects: 0 })
+    response = await providerRequest.get(target.href, { maxRedirects: 0 })
     if (response.status() === 200)
       throw new Error('Unexpected provider interaction')
   }
@@ -55,6 +58,172 @@ function group(request: APIRequestContext, groupId: string) {
     params: { input: JSON.stringify({ json: { groupId } }) },
   })
 }
+
+test('operators can assign legacy groups before opening restricted sign-in', async ({
+  playwright,
+  request,
+}) => {
+  const legacyOrigin = process.env.E2E_OIDC_LEGACY_URL
+  test.skip(!legacyOrigin, 'Requires an account-free app sharing the test DB')
+  const legacy = await playwright.request.newContext({ baseURL: legacyOrigin })
+  const other = await playwright.request.newContext({ baseURL: origin })
+  const suffix = uniqueSuffix()
+  const member = 'legacy-member-' + suffix
+  const guest = 'legacy-guest-' + suffix
+  const unassigned = 'legacy-unassigned-' + suffix
+  const finish = async (
+    client: APIRequestContext,
+    subject: string,
+    invite?: string,
+  ) => {
+    // Keep the app's browser binding while starting a fresh IdP session.
+    const provider = await playwright.request.newContext()
+    try {
+      const callback = await login(client, subject, invite, undefined, provider)
+      return client.get(callback.href, options)
+    } finally {
+      await provider.dispose()
+    }
+  }
+  try {
+    const createLegacyGroup = async (name: string) => {
+      const response = await legacy.post('/api/trpc/groups.create', {
+        data: {
+          json: {
+            groupFormValues: {
+              name,
+              currency: '$',
+              participants: [{ name: 'Participant' }],
+            },
+          },
+        },
+      })
+      expect(response.status()).toBe(200)
+      const result = (await response.json()).result.data.json
+      expect(result.accountMode).toBe(false)
+      return result.groupId as string
+    }
+    const groupId = await createLegacyGroup('Legacy group')
+    const otherGroup = await createLegacyGroup('Other legacy group')
+    const before = (await (await group(legacy, groupId)).json()).result.data
+      .json.group
+    const denied = await finish(request, member)
+    expect(denied.status()).toBe(400)
+    expect(denied.headers()['set-cookie']).toBeUndefined()
+
+    const manifest = {
+      issuer: process.env.OIDC_ISSUER,
+      groups: [
+        { groupId, subjects: [member] },
+        { groupId: otherGroup, subjects: [guest] },
+      ],
+    }
+    const assign = (input: unknown, apply = false) =>
+      spawnSync(
+        'npm',
+        ['run', '--silent', 'oidc:assign', ...(apply ? ['--', '--apply'] : [])],
+        {
+          input: JSON.stringify(input),
+          encoding: 'utf8',
+        },
+      )
+    const preview = assign(manifest)
+    expect(preview.status, preview.stderr).toBe(0)
+    expect(JSON.parse(preview.stdout)).toMatchObject({
+      createAccounts: [member, guest],
+    })
+    expect((await finish(request, member)).status()).toBe(400)
+    expect(
+      assign({ ...manifest, issuer: 'https://other.example.org' }, true).status,
+    ).toBe(1)
+    expect(
+      assign(
+        {
+          ...manifest,
+          groups: [
+            ...manifest.groups,
+            { groupId: 'missing', subjects: [member] },
+          ],
+        },
+        true,
+      ).status,
+    ).toBe(1)
+    expect((await finish(request, member)).status()).toBe(400)
+
+    // Force PostgreSQL to reject the second group write after the first one.
+    const db = new Client({ connectionString: process.env.POSTGRES_PRISMA_URL })
+    const constraint = escapeIdentifier('reject_legacy_group_' + suffix)
+    await db.connect()
+    try {
+      await db.query(
+        `ALTER TABLE "GroupAccess" ADD CONSTRAINT ${constraint}
+         CHECK ("groupId" <> ${escapeLiteral(otherGroup)}) NOT VALID`,
+      )
+      try {
+        expect(assign(manifest, true).status).toBe(1)
+        const afterFailure = assign(manifest)
+        expect(afterFailure.status, afterFailure.stderr).toBe(0)
+        expect(JSON.parse(afterFailure.stdout)).toEqual(
+          JSON.parse(preview.stdout),
+        )
+        expect((await finish(request, member)).status()).toBe(400)
+      } finally {
+        await db.query(
+          `ALTER TABLE "GroupAccess" DROP CONSTRAINT ${constraint}`,
+        )
+      }
+    } finally {
+      await db.end()
+    }
+
+    const applied = assign(manifest, true)
+    expect(applied.status, applied.stderr).toBe(0)
+    expect((await finish(request, member)).status()).toBe(303)
+    const read = async () => {
+      const response = await group(request, groupId)
+      expect(response.status()).toBe(200)
+      return (await response.json()).result.data.json
+    }
+    const migrated = await read()
+    expect(migrated.group).toEqual(before)
+    expect(migrated.invite).toMatch(/^[\w-]{21}$/)
+    expect((await request.post('/api/auth/logout', options)).status()).toBe(303)
+    expect((await finish(request, member)).status()).toBe(303)
+
+    const repeated = assign(manifest, true)
+    expect(repeated.status, repeated.stderr).toBe(0)
+    expect(JSON.parse(repeated.stdout)).toMatchObject({
+      createAccounts: [],
+      groups: [],
+    })
+    expect(await read()).toEqual(migrated)
+
+    expect((await finish(other, unassigned, migrated.invite)).status()).toBe(
+      400,
+    )
+    expect((await group(other, groupId)).status()).toBe(401)
+    expect((await finish(other, unassigned)).status()).toBe(400)
+    const unassignedPreview = assign({
+      issuer: manifest.issuer,
+      groups: [{ groupId, subjects: [unassigned] }],
+    })
+    expect(unassignedPreview.status, unassignedPreview.stderr).toBe(0)
+    expect(JSON.parse(unassignedPreview.stdout)).toMatchObject({
+      createAccounts: [unassigned],
+    })
+    expect((await finish(other, guest)).status()).toBe(303)
+    expect((await group(other, groupId)).status()).toBe(403)
+    const invited = await other.post('/api/auth/login', {
+      ...options,
+      form: { invite: migrated.invite },
+    })
+    expect(invited.status()).toBe(303)
+    expect((await group(other, groupId)).status()).toBe(200)
+  } finally {
+    await legacy.dispose()
+    await other.dispose()
+  }
+})
 
 test('members can share a group and redeem the link after signing in', async ({
   page,

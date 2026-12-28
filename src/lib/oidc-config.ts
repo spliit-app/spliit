@@ -1,15 +1,23 @@
-const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, BASE_URL } =
-  process.env
+const {
+  OIDC_ISSUER,
+  OIDC_CLIENT_ID,
+  OIDC_CLIENT_SECRET,
+  OIDC_ACCOUNT_MODE,
+  BASE_URL,
+} = process.env
 
 function configuration() {
   if (
     OIDC_ISSUER === undefined &&
     OIDC_CLIENT_ID === undefined &&
-    OIDC_CLIENT_SECRET === undefined
+    OIDC_CLIENT_SECRET === undefined &&
+    OIDC_ACCOUNT_MODE === undefined
   )
     return null
   if (!OIDC_ISSUER || !OIDC_CLIENT_ID || !OIDC_CLIENT_SECRET || !BASE_URL)
     throw new Error('Incomplete OIDC configuration')
+  if (OIDC_ACCOUNT_MODE !== undefined && OIDC_ACCOUNT_MODE !== 'preassigned')
+    throw new Error('Invalid OIDC account mode')
   const issuer = new URL(OIDC_ISSUER)
   const base = new URL(BASE_URL)
   if (
@@ -31,6 +39,7 @@ function configuration() {
     origin: base.origin,
     callback: base.origin + '/api/auth/callback',
     secure: base.protocol === 'https:',
+    preassigned: OIDC_ACCOUNT_MODE === 'preassigned',
   }
 }
 
