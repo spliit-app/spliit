@@ -3,6 +3,7 @@
 import { getCategories } from '@/lib/api'
 import { env } from '@/lib/env'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
+import { auth } from '@/lib/oidc-config'
 import { getOpenAIClient } from '@/lib/openai'
 import { isAllowedUploadUrl } from '@/lib/uploaded-image-url'
 import { formatCategoryForAIPrompt } from '@/lib/utils'
@@ -20,6 +21,11 @@ const receiptResponseSchema = z.object({
 
 export async function extractExpenseInformationFromImage(imageUrl: string) {
   'use server'
+
+  if (auth) {
+    const { accountId } = await import('@/lib/oidc')
+    if (!(await accountId())) throw new Error('Sign-in required')
+  }
 
   // Enforce the feature flag server-side: the UI gate only hides the button, it
   // does not prevent the action endpoint from being invoked directly.

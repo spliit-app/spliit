@@ -30,7 +30,8 @@
     "perf:bench": "./scripts/perf.sh bench",
     "perf:down": "./scripts/perf.sh down",
     "perf:logs": "./scripts/perf.sh logs",
-    "generate-currency-data": "tsx ./src/scripts/generateCurrencyData.ts"
+    "generate-currency-data": "tsx ./src/scripts/generateCurrencyData.ts",
+    "oidc:assign": "tsx ./src/scripts/assignOidcGroups.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1110.0",
@@ -74,6 +75,7 @@
     "next-themes": "^0.4.6",
     "next13-progressbar": "^1.2.2",
     "openai": "^7.28.0",
+    "openid-client": "^6.9.1",
     "pg": "^8.23.1",
     "prisma": "^7.10.0",
     "qrcode.react": "^4.2.0",

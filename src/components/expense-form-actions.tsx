@@ -3,6 +3,7 @@
 import { getCategories } from '@/lib/api'
 import { env } from '@/lib/env'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
+import { auth } from '@/lib/oidc-config'
 import { getOpenAIClient } from '@/lib/openai'
 import { formatCategoryForAIPrompt } from '@/lib/utils'
 import { z } from 'zod'
@@ -20,6 +21,11 @@ const categoryResponseSchema = z.object({ categoryId: z.number() })
  */
 export async function extractCategoryFromTitle(description: string) {
   'use server'
+
+  if (auth) {
+    const { accountId } = await import('@/lib/oidc')
+    if (!(await accountId())) throw new Error('Sign-in required')
+  }
 
   // Enforce the feature flag server-side: the UI gate only hides the feature, it
   // does not prevent the action endpoint from being invoked directly.

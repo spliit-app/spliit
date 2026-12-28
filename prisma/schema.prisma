@@ -22,8 +22,60 @@ model Group {
   participants Participant[]
   expenses     Expense[]
   activities   Activity[]
+  access       GroupAccess?
   createdAt    DateTime      @default(now())
   deleteAt     DateTime?
+}
+
+model OidcAccount {
+  id       String        @id @default(cuid())
+  issuer   String
+  subject  String
+  sessions OidcSession[]
+  groups   GroupAccess[]
+
+  @@unique([issuer, subject])
+}
+
+model GroupAccess {
+  groupId String        @id
+  group   Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  invite  String        @unique
+  members OidcAccount[]
+}
+
+model OidcBrowser {
+  id       String        @id
+  expires  DateTime
+  attempts OidcAttempt[]
+  session  OidcSession?
+
+  @@index([expires])
+}
+
+model OidcSession {
+  id        String      @id
+  accountId String
+  browserId String      @unique
+  browser   OidcBrowser @relation(fields: [browserId], references: [id], onDelete: Cascade)
+  account   OidcAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expires   DateTime
+
+  @@index([expires])
+}
+
+model OidcAttempt {
+  state     String      @id
+  browserId String
+  browser   OidcBrowser @relation(fields: [browserId], references: [id], onDelete: Cascade)
+  claimed   Boolean     @default(false)
+  nonce     String
+  verifier  String
+  invite    String?
+  expires   DateTime
+
+  @@index([expires])
+  @@index([browserId])
 }
 
 model Participant {

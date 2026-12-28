@@ -1,3 +1,4 @@
+import { auth } from '@/lib/oidc'
 import {
   PERF_INSTRUMENTATION_ENABLED,
   withPerfCounters,
@@ -20,7 +21,17 @@ const handleRequest = (req: Request) =>
  * Off unless PERF_INSTRUMENTATION=1, which only compose.perf.yaml sets.
  */
 const handler = async (req: Request) => {
-  if (!PERF_INSTRUMENTATION_ENABLED) return handleRequest(req)
+  if (
+    auth &&
+    req.method === 'POST' &&
+    req.headers.get('origin') !== auth.origin
+  )
+    return new Response(null, { status: 403 })
+  if (!PERF_INSTRUMENTATION_ENABLED) {
+    const response = await handleRequest(req)
+    if (auth) response.headers.set('Cache-Control', 'private, no-store')
+    return response
+  }
 
   const counters: PerfCounters = { queries: 0, dbMs: 0 }
   const response = await withPerfCounters(counters, () => handleRequest(req))
@@ -29,11 +40,13 @@ const handler = async (req: Request) => {
   // response constructed from a fetch would not be, and this must never be the
   // reason a request fails.
   try {
+    if (auth) response.headers.set('Cache-Control', 'private, no-store')
     response.headers.set('x-perf-db-queries', String(counters.queries))
     response.headers.set('server-timing', `db;dur=${counters.dbMs.toFixed(1)}`)
     return response
   } catch {
     const headers = new Headers(response.headers)
+    if (auth) headers.set('Cache-Control', 'private, no-store')
     headers.set('x-perf-db-queries', String(counters.queries))
     headers.set('server-timing', `db;dur=${counters.dbMs.toFixed(1)}`)
     return new Response(response.body, {

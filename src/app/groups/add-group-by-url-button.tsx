@@ -38,6 +38,10 @@ export function AddGroupByUrlButton({ reload }: Props) {
     try {
       const parsed = new URL(urlToProcess, window.location.origin)
       if (parsed.origin === window.location.origin) {
+        if (parsed.pathname === '/join' && /^#[\w-]{21}$/.test(parsed.hash)) {
+          window.location.assign(parsed.href)
+          return
+        }
         groupId = parsed.pathname.match(/^\/groups\/([^/]+)/)?.[1]
       }
     } catch {
@@ -53,11 +57,11 @@ export function AddGroupByUrlButton({ reload }: Props) {
 
     setPending(true)
     try {
-      const { group } = await utils.groups.get.fetch({
+      const { group, invite } = await utils.groups.get.fetch({
         groupId: groupId,
       })
       if (group) {
-        saveRecentGroup({ id: group.id, name: group.name })
+        if (!invite) saveRecentGroup({ id: group.id, name: group.name })
         reload()
         setUrl('')
         setOpen(false)
